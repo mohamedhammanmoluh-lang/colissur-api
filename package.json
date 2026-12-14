@@ -1,0 +1,9 @@
+{
+  "name": "colissur-api",
+  "version": "3.0.0",
+  "description": "Back-end ColisSûr : commandes, boutiques, photos, liens courts, paiement",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18.0.0" },
+  "dependencies": { "pg": "^8.11.3" }
+}

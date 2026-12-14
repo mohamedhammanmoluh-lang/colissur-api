@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: colissur-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: PAYMENT_MODE
+        value: simulation
+      - key: PAYMENT_PROVIDER
+        value: campay
+      - key: PAYMENT_BASE_URL
+        value: https://demo.campay.net/api

@@ -1,0 +1,3349 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ColisSûr</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0E3D39">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ColisSûr">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --card:#FFFFFF;
+    --primary:#0E6B4F;
+    --primary-dark:#0A4F3A;
+    --primary-light:#F2F8F4;
+    --accent:#0E6B4F;
+    --accent-deep:#0A4F3A;
+    --accent-light:#E8F5EE;
+    --success:#0E6B4F;
+    --success-light:#E8F5EE;
+    --danger:#C0392B;
+    --danger-light:#FBEAE8;
+    --text:#16211B;
+    --muted:#5C6B63;
+    --border:#DCE8E1;
+    --radius:14px;
+    --ease:cubic-bezier(.22,1,.36,1);
+    --safe-top:env(safe-area-inset-top,0px);
+    --safe-bottom:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    height:100%;
+    width:100%;
+    margin:0;
+    padding:0;
+    overflow-x:hidden;
+    overscroll-behavior-y:none;
+  }
+  body{
+    background:var(--bg);
+    font-family:'Inter',sans-serif;
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+  }
+  .phone{
+    width:100%;
+    min-height:100%;
+    background:var(--card);
+    display:flex;
+    flex-direction:column;
+  }
+  .topbar{
+    background:var(--primary);
+    background-image:linear-gradient(165deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color:#fff;
+    padding:calc(14px + var(--safe-top)) 18px 14px;
+    position:sticky;
+    top:0;
+    z-index:40;
+    transition:padding .35s var(--ease), box-shadow .35s var(--ease);
+  }
+  .topbar.compact{
+    padding-top:calc(8px + var(--safe-top));
+    padding-bottom:9px;
+    box-shadow:0 12px 24px -16px rgba(0,0,0,0.45);
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:18px;
+    margin-bottom:12px;
+  }
+  .brand .lock{font-size:18px;}
+  .roles{
+    display:flex;
+    background:rgba(255,255,255,0.12);
+    border-radius:10px;
+    padding:3px;
+    gap:3px;
+  }
+  .roles button{
+    flex:1;
+    border:none;
+    background:transparent;
+    color:rgba(255,255,255,0.75);
+    font-family:'Inter',sans-serif;
+    font-weight:500;
+    font-size:12.5px;
+    padding:8px 6px;
+    border-radius:8px;
+    cursor:pointer;
+  }
+  .roles button.active{
+    background:#fff;
+    color:var(--primary);
+  }
+  .topbar-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .topbar-row .brand{margin-bottom:0;}
+  #btn-menu{
+    width:34px;height:34px;
+    border:none;
+    border-radius:50%;
+    background:rgba(255,255,255,0.12);
+    color:#fff;
+    font-size:18px;
+    line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    transition:background .2s var(--ease), transform .15s var(--ease);
+  }
+  #btn-menu:active{transform:scale(0.9);}
+  #menu-overlay{
+    position:fixed;inset:0;
+    background:rgba(10,20,18,0.35);
+    z-index:60;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s var(--ease);
+  }
+  #menu-overlay.open{opacity:1;pointer-events:auto;}
+  #menu-sheet{
+    position:fixed;
+    right:10px;
+    top:calc(10px + var(--safe-top));
+    background:#fff;
+    border-radius:16px;
+    box-shadow:0 20px 48px -12px rgba(9,42,39,0.4);
+    overflow:hidden;
+    z-index:61;
+    min-width:208px;
+    transform:translateY(-8px) scale(0.96);
+    opacity:0;
+    pointer-events:none;
+    transition:transform .22s var(--ease), opacity .2s var(--ease);
+  }
+  #menu-sheet.open{
+    transform:translateY(0) scale(1);
+    opacity:1;
+    pointer-events:auto;
+  }
+  #menu-sheet button{
+    display:flex;align-items:center;gap:10px;
+    width:100%;
+    padding:13px 16px;
+    border:none;border-bottom:1px solid var(--border);
+    background:#fff;
+    font-family:'Inter',sans-serif;
+    font-weight:500;
+    font-size:14px;
+    color:var(--text);
+    text-align:left;
+    cursor:pointer;
+  }
+  #menu-sheet button:last-child{border-bottom:none;}
+  #menu-sheet button:active{background:var(--primary-light);}
+  #menu-sheet .menu-icon{font-size:16px;width:18px;text-align:center;}
+  .vault{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px 18px;
+    border-bottom:1px solid var(--border);
+    background:var(--primary-light);
+  }
+  .ring{
+    width:46px;height:46px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:19px;
+    flex-shrink:0;
+    border:2px solid var(--primary);
+    background:#fff;
+    color:var(--primary);
+  }
+  .vault-text .stage{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;}
+  .vault-text .sub{font-size:12px;color:var(--muted);margin-top:1px;}
+  #btn-view-balance{
+    display:block;
+    width:calc(100% - 36px);
+    margin:0 18px 8px;
+    padding:9px 10px;
+    border-radius:10px;
+    border:1.5px dashed var(--primary);
+    background:#fff;
+    color:var(--primary);
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:12.5px;
+    cursor:pointer;
+  }
+  #btn-cancel-any{
+    display:block;
+    width:calc(100% - 36px);
+    margin:0 18px 8px;
+    padding:9px 10px;
+    border-radius:10px;
+    border:1.5px dashed var(--danger);
+    background:#fff;
+    color:var(--danger);
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:12.5px;
+    cursor:pointer;
+  }
+  #btn-shortcut-done{
+    display:block;
+    width:calc(100% - 36px);
+    margin:0 18px 8px;
+    padding:10px 10px;
+    border-radius:10px;
+    border:none;
+    background:var(--success);
+    color:#fff;
+    font-family:'Inter',sans-serif;
+    font-weight:700;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .balance-card{
+    background:var(--primary);
+    color:#fff;
+    border-radius:16px;
+    padding:20px 18px;
+    text-align:center;
+    margin-bottom:14px;
+  }
+  .balance-card .amount{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:30px;
+    font-weight:700;
+    margin:6px 0 2px;
+  }
+  .balance-card .label{font-size:11.5px;opacity:0.85;letter-spacing:0.3px;text-transform:uppercase;}
+  .btn-withdraw-disabled{
+    width:100%;
+    padding:13px;
+    border-radius:12px;
+    border:none;
+    background:#E2E2DC;
+    color:#8a8a80;
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    cursor:not-allowed;
+    margin-top:6px;
+  }
+  .steps{
+    display:flex;
+    padding:10px 18px 0;
+    gap:4px;
+  }
+  .step{
+    flex:1;height:4px;border-radius:2px;background:var(--border);
+  }
+  .step.done{background:var(--primary);}
+  .step.final-ok{background:var(--success);}
+  .step.final-bad{background:var(--danger);}
+  .screen{padding:16px 18px 22px;min-height:280px;}
+  h2{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:600;margin:0 0 4px;}
+  p.lead{font-size:13px;color:var(--muted);margin:0 0 16px;line-height:1.5;}
+  label{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin:12px 0 5px;}
+  input,select{
+    width:100%;
+    padding:10px 11px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    background:#fcfcfa;
+    color:var(--text);
+  }
+  input:focus,select:focus{outline:2px solid var(--primary);outline-offset:1px;}
+  .row2{display:flex;gap:10px;}
+  .row2 > div{flex:1;}
+  button.primary{
+    width:100%;
+    margin-top:18px;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:var(--accent);
+    color:#fff;
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+  }
+  button.primary:active{transform:scale(0.98);}
+  button.secondary{
+    width:100%;
+    margin-top:10px;
+    padding:11px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    background:#fff;
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    font-weight:500;
+    font-size:13.5px;
+    cursor:pointer;
+  }
+  .err{color:var(--danger);font-size:12px;margin-top:4px;display:none;}
+  .card{
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px;
+    background:#fbfbf9;
+  }
+  .card .code{
+    font-family:'JetBrains Mono',monospace;
+    font-size:15px;
+    font-weight:500;
+    letter-spacing:0.5px;
+    color:var(--primary);
+  }
+  .card .line{
+    display:flex;justify-content:space-between;
+    font-size:13px;padding:5px 0;
+  }
+  .card .line span:first-child{color:var(--muted);}
+  .badge{
+    display:inline-block;
+    font-size:11.5px;
+    font-weight:600;
+    padding:3px 9px;
+    border-radius:20px;
+    margin-bottom:10px;
+  }
+  .badge.wait{background:var(--accent-light);color:var(--primary-dark);}
+  .badge.ok{background:var(--success-light);color:var(--success);}
+  .badge.bad{background:var(--danger-light);color:var(--danger);}
+  .qr{
+    width:104px;height:104px;
+    margin:14px auto 6px;
+    background:
+      linear-gradient(90deg, var(--text) 50%, transparent 50%),
+      linear-gradient(var(--text) 50%, transparent 50%);
+    background-size:14px 14px;
+    border:6px solid #fff;
+    outline:1px solid var(--border);
+    position:relative;
+  }
+  .qr::after{
+    content:'';
+    position:absolute;inset:0;
+    background:
+      radial-gradient(circle at 18px 18px, transparent 12px, #fff 12.5px),
+      radial-gradient(circle at 86px 18px, transparent 12px, #fff 12.5px),
+      radial-gradient(circle at 18px 86px, transparent 12px, #fff 12.5px);
+  }
+  .center{text-align:center;}
+  .muted-small{font-size:12px;color:var(--muted);}
+  .empty{
+    text-align:center;
+    padding:30px 10px 10px;
+    color:var(--muted);
+    font-size:13px;
+  }
+  .empty .lock{font-size:26px;display:block;margin-bottom:8px;}
+  .illustration{
+    display:flex;justify-content:center;
+    margin:2px 0 14px;
+  }
+  .illustration svg{width:100%;max-width:190px;height:auto;display:block;}
+  .illustration.small svg{max-width:120px;}
+  .operator-select{
+    display:flex;gap:10px;margin-top:6px;
+  }
+  .op-btn{
+    flex:1;
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    padding:12px 8px;
+    border-radius:12px;
+    border:2px solid var(--border);
+    background:#fff;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+  .op-btn .op-dot{
+    width:36px;height:36px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:11px;
+    letter-spacing:0.2px;
+  }
+  .op-btn.orange .op-dot{background:#FF6A00;}
+  .op-btn.mtn .op-dot{background:#FFCB05;color:#1a1a1a;}
+  .op-btn .op-label{font-size:11.5px;font-weight:600;color:var(--text);}
+  .op-btn.selected{border-color:var(--primary);background:var(--primary-light);}
+  .op-btn.selected .op-dot{box-shadow:0 0 0 3px rgba(14,61,57,0.15);}
+  .type-select{
+    display:flex;gap:8px;margin:6px 0 14px;
+  }
+  .type-btn{
+    flex:1;
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    padding:10px 6px;
+    border-radius:12px;
+    border:2px solid var(--border);
+    background:#fff;
+    cursor:pointer;
+    text-align:center;
+  }
+  .type-btn .type-icon{font-size:20px;}
+  .type-btn .type-label{font-size:11px;font-weight:600;color:var(--text);line-height:1.2;}
+  .type-btn.selected{border-color:var(--primary);background:var(--primary-light);}
+  .type-btn.disabled{opacity:0.5;}
+  .type-note{
+    font-size:11.5px;color:var(--muted);background:#FBF3E3;border-radius:10px;
+    padding:8px 10px;margin:-6px 0 12px;
+  }  #splash{
+    position:fixed;
+    inset:0;
+    background:var(--primary);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    z-index:9999;
+    transition:opacity 0.5s ease;
+  }
+  #splash.hide{
+    opacity:0;
+    pointer-events:none;
+  }
+  #splash .splash-c{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:110px;
+    color:#FFFFFF;
+    line-height:1;
+    animation:splashPop 0.6s ease;
+  }
+  #splash .splash-name{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:20px;
+    color:#fff;
+    margin-top:6px;
+    letter-spacing:0.5px;
+  }
+  #splash .splash-tag{
+    font-family:'Inter',sans-serif;
+    font-size:11.5px;
+    color:rgba(255,255,255,0.65);
+    margin-top:10px;
+  }
+  @keyframes splashPop{
+    0%{ transform:scale(0.6); opacity:0; }
+    100%{ transform:scale(1); opacity:1; }
+  }
+
+  /* ---- Bottom sheet modal (Profil / Paramètres / Aide) ---- */
+  #modal-overlay{
+    position:fixed;inset:0;
+    background:rgba(10,20,18,0.45);
+    z-index:70;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s var(--ease);
+  }
+  #modal-overlay.open{opacity:1;pointer-events:auto;}
+  #modal-sheet{
+    position:fixed;
+    left:0;right:0;bottom:0;
+    background:#fff;
+    border-radius:22px 22px 0 0;
+    z-index:71;
+    max-height:82vh;
+    overflow-y:auto;
+    padding:8px 20px calc(24px + var(--safe-bottom));
+    transform:translateY(100%);
+    transition:transform .32s var(--ease);
+    box-shadow:0 -20px 50px -20px rgba(9,42,39,0.4);
+  }
+  #modal-sheet.open{transform:translateY(0);}
+  #modal-sheet .modal-handle{
+    width:36px;height:4px;border-radius:2px;
+    background:var(--border);
+    margin:10px auto 14px;
+  }
+  #modal-sheet h3{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:17px;font-weight:600;margin:0 0 4px;
+  }
+  #modal-sheet .modal-body{font-size:13.5px;line-height:1.6;color:var(--text);}
+  #modal-sheet .modal-body p{margin:8px 0;}
+  #modal-sheet .modal-close{
+    position:absolute;top:14px;right:16px;
+    width:30px;height:30px;border-radius:50%;
+    border:none;background:var(--primary-light);color:var(--primary);
+    font-size:15px;cursor:pointer;
+  }
+
+  /* ---- Transition entre écrans ---- */
+  .screen{animation:screenIn .32s var(--ease);}
+  @keyframes screenIn{
+    0%{ opacity:0; transform:translateY(10px); }
+    100%{ opacity:1; transform:translateY(0); }
+  }
+
+  /* ---- Pression des boutons (retour tactile) ---- */
+  button{transition:transform .15s var(--ease), box-shadow .15s var(--ease), background .2s var(--ease);}
+  button.primary{
+    box-shadow:0 10px 22px -10px rgba(10,79,58,0.45);
+    background-image:linear-gradient(165deg, var(--accent) 0%, var(--accent-deep) 100%);
+  }
+  button.primary:active{transform:scale(0.97) translateY(1px);box-shadow:0 4px 10px -6px rgba(10,79,58,0.4);}
+  button.secondary:active{transform:scale(0.97);background:var(--primary-light);}
+  .type-btn:active, .op-btn:active{transform:scale(0.96);}
+  .type-btn, .op-btn, .card{transition:transform .15s var(--ease), border-color .2s var(--ease), background .2s var(--ease);}
+
+  /* ---- Chiffres qui comptent ---- */
+  .count-up{display:inline-block;}
+
+  /* ---- Barre de recherche (façon WhatsApp) ---- */
+  .search-wrap{position:relative;margin:4px 0 14px;}
+  .search-wrap input{
+    width:100%;
+    padding:10px 14px 10px 36px;
+    border-radius:20px;
+    border:1px solid var(--border);
+    background:var(--bg);
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    color:var(--text);
+  }
+  .search-wrap input:focus{outline:none;border-color:var(--accent);}
+  .search-wrap .ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);}
+
+  /* ---- Barre d'onglets du bas (façon WhatsApp) ---- */
+  #tab-bar{
+    position:fixed;
+    left:0;right:0;bottom:0;
+    background:#fff;
+    border-top:1px solid var(--border);
+    display:none;
+    z-index:50;
+    padding-bottom:var(--safe-bottom);
+  }
+  #tab-bar.visible{display:flex;}
+  #tab-bar button{
+    flex:1;
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    padding:9px 4px 8px;
+    border:none;background:none;
+    color:var(--muted);
+    font-family:'Inter',sans-serif;
+    font-size:10.5px;
+    font-weight:500;
+  }
+  #tab-bar button.active{color:var(--accent);}
+  #tab-bar button.active .ico{color:var(--accent);}
+  #tab-bar button:active{opacity:0.6;}
+  body.has-tabbar .phone{padding-bottom:calc(58px + var(--safe-bottom));}
+
+  /* ---- Icônes traits fins (remplacent les émojis dans l'UI principale) ---- */
+  .ico{display:inline-block;vertical-align:-4px;flex-shrink:0;}
+  .ico svg{display:block;width:100%;height:100%;}
+  .menu-icon.ico{vertical-align:-3px;}
+
+  /* ---- Tampon de confirmation (statut terminé) ---- */
+  .stamp-pop{animation:stampPop .5s var(--ease);}
+  @keyframes stampPop{
+    0%{ transform:scale(0.5) rotate(-8deg); opacity:0; }
+    60%{ transform:scale(1.08) rotate(2deg); opacity:1; }
+    100%{ transform:scale(1) rotate(0deg); opacity:1; }
+  }
+
+  /* ---- Vitrine Marketplace (produits de démo en photo) ---- */
+  .demo-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin:10px 0 18px;
+  }
+  .demo-card{
+    border-radius:14px;
+    overflow:hidden;
+    background:#fff;
+    border:1px solid var(--border);
+  }
+  .demo-card img{
+    width:100%;
+    aspect-ratio:1/1;
+    object-fit:cover;
+    display:block;
+  }
+  .demo-card .demo-body{padding:10px 11px 12px;}
+  .demo-card .demo-title{font-size:12.5px;font-weight:600;color:var(--text);line-height:1.3;}
+  .demo-card .demo-ville{font-size:11px;color:var(--muted);margin-top:2px;}
+  .demo-card .demo-prix{font-size:13.5px;font-weight:700;color:var(--success);margin-top:5px;}
+</style>
+</head>
+<body>
+
+<iframe id="landing-frame" style="position:fixed;inset:0;width:100%;height:100%;border:none;z-index:10000;background:#fff;"></iframe>
+
+<div id="splash">
+  <div class="splash-c">C</div>
+  <div class="splash-name">ColisSûr</div>
+  <div class="splash-tag">Le tiers de confiance pour ton colis</div>
+</div>
+
+<div class="phone">
+  <div class="topbar" id="topbar">
+    <div class="topbar-row">
+      <div class="brand"><span class="ico" style="width:19px;height:19px;"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V6.5a4 4 0 0 1 8 0V9"/><rect x="4.5" y="9" width="11" height="8.5" rx="1.8"/><circle cx="10" cy="13" r="1.15" fill="currentColor" stroke="none"/></svg></span>ColisSûr</div>
+      <button id="btn-menu" aria-label="Menu">&#8942;</button>
+    </div>
+    <div class="roles">
+      <button id="btn-role-vendeur" class="active">Vendeurs</button>
+      <button id="btn-role-client">Client &amp; agent</button>
+    </div>
+  </div>
+
+  <div id="menu-overlay"></div>
+  <div id="menu-sheet">
+    <button id="menu-profil"><span class="menu-icon ico" style="width:17px;height:17px;color:var(--primary);"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="3"/><path d="M4 17c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/></svg></span>Profil / mon compte</button>
+    <button id="menu-parametres"><span class="menu-icon ico" style="width:17px;height:17px;color:var(--primary);"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="2.6"/><path d="M10 3.3v1.9M10 14.8v1.9M16.7 10h-1.9M5.2 10H3.3M14.7 5.3l-1.3 1.3M6.6 13.4l-1.3 1.3M14.7 14.7l-1.3-1.3M6.6 6.6 5.3 5.3"/></svg></span>Paramètres</button>
+    <button id="menu-aide"><span class="menu-icon ico" style="width:17px;height:17px;color:var(--primary);"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M7.8 7.8a2.2 2.2 0 1 1 3.3 2.6c-.7.5-1.1 1-1.1 1.9"/><circle cx="10" cy="14" r="0.15" fill="currentColor" stroke-width="1.4"/></svg></span>Aide et contact</button>
+  </div>
+
+  <div id="modal-overlay"></div>
+  <div id="modal-sheet">
+    <button class="modal-close" id="modal-close">&#10005;</button>
+    <div class="modal-handle"></div>
+    <h3 id="modal-title"></h3>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+
+  <div id="tab-bar">
+    <button id="tab-vendre" data-mode="ecommerce"></button>
+    <button id="tab-catalogue" data-mode="marketplace"></button>
+    <button id="tab-historique" data-mode="history"></button>
+    <button id="tab-profil"></button>
+  </div>
+
+  <div class="vault">
+    <div class="ring" id="ring">&#128274;</div>
+    <div class="vault-text">
+      <div class="stage" id="stage-label">Aucune commande</div>
+      <div class="sub" id="stage-sub">Crée une commande pour commencer</div>
+    </div>
+  </div>
+
+  <button id="btn-view-balance" style="display:none;">&#128274; Consulter les fonds en séquestre</button>
+  <button id="btn-shortcut-done" style="display:none;">&#9989; La cliente a confirmé — marquer comme terminé</button>
+  <button id="btn-cancel-any" style="display:none;">&#10005; Annuler / recommencer cette commande</button>
+
+  <div class="steps" id="steps">
+    <div class="step" data-i="0"></div>
+    <div class="step" data-i="1"></div>
+    <div class="step" data-i="2"></div>
+    <div class="step" data-i="3"></div>
+  </div>
+
+  <div class="screen" id="screen"></div>
+</div>
+
+<script>
+// Adresse de ton serveur backend (Render, etc.) une fois déployé.
+// Laisse vide pour rester en mode simulation (aucun vrai appel réseau).
+// Exemple une fois prêt : 'https://colissur-backend.onrender.com'
+var BACKEND_URL = '';
+// Adresse du serveur ColisSûr (vide = mode local). Quand l'appli est servie par le
+// serveur lui-même, il remplit tout seul cette ligne.
+var API_URL = '';
+
+// Page d'accueil marketing, affichée en premier, isolée dans une iframe
+// pour ne jamais entrer en conflit avec le style de l'application.
+var LANDING_HTML = "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n<title>ColisS\u00fbr \u2014 Ton argent reste prot\u00e9g\u00e9 jusqu'\u00e0 la r\u00e9ception</title>\n<meta name=\"theme-color\" content=\"#0E6B4F\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap\" rel=\"stylesheet\">\n<style>\n  :root{\n    --ink:#16211B;\n    --muted:#5C6B63;\n    --bg:#FFFFFF;\n    --surface:#F2F8F4;\n    --primary:#0E6B4F;\n    --primary-deep:#0A4F3A;\n    --line:#DCE8E1;\n    --accent:#E8A33D;\n  }\n  *{box-sizing:border-box;}\n  html{scroll-behavior:smooth;}\n  body{\n    margin:0;\n    background:var(--bg);\n    color:var(--ink);\n    font-family:'Inter',sans-serif;\n    -webkit-font-smoothing:antialiased;\n  }\n  img,svg{display:block;max-width:100%;}\n  .wrap{max-width:1120px;margin:0 auto;padding:0 28px;}\n  a{color:inherit;}\n  h1,h2,h3{font-family:'Fraunces',serif;margin:0;}\n  .lede{font-size:18px;line-height:1.6;color:var(--muted);max-width:46ch;}\n\n  /* ---- Header ---- */\n  header{\n    position:sticky;top:0;z-index:50;\n    background:rgba(255,255,255,0.92);\n    backdrop-filter:blur(8px);\n    border-bottom:1px solid var(--line);\n  }\n  .nav{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;max-width:1120px;margin:0 auto;}\n  .brand{display:flex;align-items:center;gap:10px;font-family:'Fraunces',serif;font-weight:600;font-size:20px;}\n  .navlinks{display:flex;gap:32px;font-size:14.5px;color:var(--muted);}\n  .navlinks a{text-decoration:none;}\n  .navlinks a:hover{color:var(--ink);}\n  .navbtns{display:flex;gap:10px;}\n  .btn{\n    font-family:'Inter',sans-serif;font-weight:600;font-size:14.5px;\n    padding:10px 20px;border-radius:9px;cursor:pointer;border:1.5px solid transparent;\n    transition:background .18s ease, border-color .18s ease, color .18s ease;\n    text-decoration:none;display:inline-block;\n  }\n  .btn-primary{background:var(--primary);color:#fff;}\n  .btn-primary:hover{background:var(--primary-deep);}\n  .btn-ghost{background:transparent;border-color:var(--line);color:var(--ink);}\n  .btn-ghost:hover{border-color:var(--primary);color:var(--primary);}\n  @media (max-width:860px){ .navlinks{display:none;} }\n\n  /* ---- Hero ---- */\n  .hero{padding:72px 0 88px;}\n  .hero-grid{display:grid;grid-template-columns:1.05fr 0.95fr;gap:64px;align-items:center;}\n  @media (max-width:900px){ .hero-grid{grid-template-columns:1fr;gap:48px;} }\n  .hero h1{font-size:50px;line-height:1.08;letter-spacing:-0.01em;font-weight:600;}\n  .hero .lede{margin-top:18px;font-size:19px;}\n  .hero-ctas{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap;}\n  .hero-ctas .btn{padding:14px 26px;font-size:15px;}\n\n  /* ---- Journey strip (visual centerpiece) ---- */\n  .journey{\n    background:var(--surface);\n    border:1px solid var(--line);\n    border-radius:16px;\n    padding:30px 26px;\n  }\n  .journey-title{font-size:13px;color:var(--muted);margin-bottom:22px;}\n  .journey-steps{display:flex;flex-direction:column;}\n  .jstep{display:flex;gap:16px;position:relative;padding-bottom:26px;}\n  .jstep:last-child{padding-bottom:0;}\n  .jdot{\n    width:34px;height:34px;border-radius:50%;flex-shrink:0;\n    background:#fff;border:1.5px solid var(--primary);color:var(--primary);\n    display:flex;align-items:center;justify-content:center;\n    font-size:15px;position:relative;z-index:1;\n  }\n  .jstep.scan .jdot{background:var(--accent);border-color:var(--accent);color:#3A2706;}\n  .jstep:not(:last-child)::before{\n    content:'';position:absolute;left:16.5px;top:34px;bottom:-26px;width:1.5px;background:var(--line);\n  }\n  .jtext{padding-top:5px;}\n  .jtext b{display:block;font-size:15px;font-weight:600;}\n  .jtext span{font-size:13.5px;color:var(--muted);}\n\n  /* ---- Section shell ---- */\n  section{padding:84px 0;}\n  section.alt{background:var(--surface);}\n  .section-head{max-width:560px;margin-bottom:48px;}\n  .section-head h2{font-size:32px;font-weight:600;letter-spacing:-0.01em;}\n  .section-head p{margin-top:12px;font-size:16px;color:var(--muted);line-height:1.6;}\n\n  /* ---- Diff\u00e9rence (v\u00e9rification toi-m\u00eame) ---- */\n  .diff{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;}\n  @media (max-width:860px){ .diff{grid-template-columns:1fr;} }\n  .diff-visual{\n    background:var(--primary);\n    border-radius:18px;\n    padding:40px 32px;\n    color:#fff;\n  }\n  .diff-visual .tag{font-size:13px;opacity:.8;margin-bottom:10px;}\n  .diff-visual .line{font-family:'Fraunces',serif;font-size:26px;line-height:1.35;font-weight:500;}\n  .diff-visual .line b{color:var(--accent);font-weight:600;}\n  .guarantees{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:8px;}\n  @media (max-width:520px){ .guarantees{grid-template-columns:1fr;} }\n  .g-col h3{font-size:15px;font-weight:700;margin-bottom:14px;}\n  .g-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px;}\n  .g-col li{display:flex;gap:10px;font-size:14.5px;line-height:1.5;color:var(--ink);}\n  .g-col li svg{flex-shrink:0;margin-top:3px;}\n\n  /* ---- Fees ---- */\n  .fees-table{border:1px solid var(--line);border-radius:14px;overflow:hidden;}\n  .fee-row{display:flex;justify-content:space-between;padding:20px 26px;font-size:15px;}\n  .fee-row + .fee-row{border-top:1px solid var(--line);}\n  .fee-row span:first-child{color:var(--ink);font-weight:500;}\n  .fee-row span:last-child{font-family:'Fraunces',serif;font-weight:600;color:var(--primary);}\n  .fee-note{margin-top:18px;font-size:14px;color:var(--muted);}\n\n  /* ---- Marketplace showcase ---- */\n  .market-grid{display:grid;grid-template-columns:0.9fr 1.1fr;gap:56px;align-items:center;}\n  @media (max-width:900px){ .market-grid{grid-template-columns:1fr;} }\n  .phone-mock{\n    background:var(--ink);\n    border-radius:28px;\n    padding:14px;\n    max-width:300px;\n  }\n  .phone-screen{background:#fff;border-radius:18px;overflow:hidden;}\n  .phone-top{background:var(--primary);color:#fff;padding:16px 16px 14px;font-family:'Fraunces',serif;font-weight:600;font-size:15px;}\n  .badge-verif{display:inline-flex;align-items:center;gap:5px;background:var(--surface);color:var(--primary);font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:20px;margin:12px 14px 0;}\n  .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:10px 14px 16px;}\n  .pcard{border:1px solid var(--line);border-radius:10px;overflow:hidden;}\n  .pcard .ph{height:62px;background:var(--surface);}\n  .pcard .pt{padding:7px 8px 9px;font-size:9.5px;}\n  .pcard .pt b{display:block;font-size:10px;}\n  .pcard .pt .price{color:var(--primary);font-weight:700;margin-top:2px;}\n\n  /* ---- Niche ---- */\n  .niche-card{\n    display:flex;gap:24px;align-items:flex-start;\n    border:1px solid var(--line);border-radius:16px;padding:32px;\n  }\n  .niche-card svg{flex-shrink:0;}\n  .niche-card h3{font-size:20px;font-weight:600;margin-bottom:8px;}\n  .niche-card p{color:var(--muted);font-size:15px;line-height:1.6;max-width:56ch;}\n\n  /* ---- Footer CTA ---- */\n  .footcta{\n    background:var(--primary);color:#fff;border-radius:20px;\n    padding:56px 48px;display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap;\n  }\n  .footcta h2{color:#fff;font-size:28px;font-weight:600;max-width:420px;}\n  .footcta .btn-primary{background:#fff;color:var(--primary-deep);}\n  .footcta .btn-primary:hover{background:#EFEFEF;}\n\n  footer{padding:48px 0 60px;}\n  .footbottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;padding-top:28px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted);}\n\n  .hero-photo{margin:26px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/10;background:var(--surface);}\n  .hero-photo img{width:100%;height:100%;object-fit:cover;object-position:center 32%;display:block;}\n  .pcard .ph{height:auto;aspect-ratio:1/1;overflow:hidden;}\n  .pcard .ph img{width:100%;height:100%;object-fit:cover;display:block;}\n  .qr-art{margin:22px 0 0;border-radius:14px;background:rgba(255,255,255,.08);padding:14px 10px 6px;}\n  .qr-art svg{width:100%;height:auto;display:block;}\n\n  @media (max-width:480px){\n    .nav{padding:14px 18px;gap:8px;}\n    .brand{flex-shrink:0;font-size:18px;}\n    .navbtns{gap:6px;}\n    .navbtns .btn{padding:8px 11px;font-size:12.5px;white-space:nowrap;}\n  }\n</style>\n</head>\n<body>\n\n<header>\n  <div class=\"nav\">\n    <div class=\"brand\">\n      <svg width=\"30\" height=\"30\" viewBox=\"0 0 40 40\" fill=\"none\"><path d=\"M10 15 L20 10 L30 15 L30 27 Q30 31 20 33 Q10 31 10 27 Z\" fill=\"#0E6B4F\"/><path d=\"M15 20 L18.5 23.5 L26 16\" stroke=\"#fff\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n      ColisS\u00fbr\n    </div>\n    <nav class=\"navlinks\">\n      <a href=\"#comment\">Comment \u00e7a marche</a>\n      <a href=\"#tarifs\">Tarifs</a>\n      <a href=\"#vendre\">Devenir vendeuse</a>\n    </nav>\n    <div class=\"navbtns\">\n      <a href=\"#\" class=\"btn btn-ghost\" onclick=\"parent.postMessage('enter-app','*');return false;\">Se connecter</a>\n      <a href=\"#\" class=\"btn btn-primary\" onclick=\"parent.postMessage('enter-app','*');return false;\">Cr\u00e9er un compte</a>\n    </div>\n  </div>\n</header>\n\n<section class=\"hero\">\n  <div class=\"wrap hero-grid\">\n    <div>\n      <h1>Ton argent reste bloqu\u00e9 jusqu'\u00e0 ce que tu confirmes ton colis.</h1>\n      <p class=\"lede\">ColisS\u00fbr s\u00e9curise le commerce entre villes au Cameroun : la cliente paie, l'argent est gel\u00e9, la vendeuse envoie, et le paiement n'est lib\u00e9r\u00e9 qu'apr\u00e8s v\u00e9rification par l'acheteur \u2014 pas par un agent, par toi.</p>\n      <div class=\"hero-ctas\">\n        <a href=\"#\" class=\"btn btn-primary\" onclick=\"parent.postMessage('enter-app','*');return false;\">Commander en s\u00e9curit\u00e9</a>\n        <a href=\"#comment\" class=\"btn btn-ghost\">Voir comment \u00e7a marche</a>\n      </div>\n      <figure class=\"hero-photo\"><img src=\"https://images.pexels.com/photos/3960547/pexels-photo-3960547.jpeg?auto=compress&cs=tinysrgb&w=1200\" alt=\"Une cliente sourit en ouvrant son colis ColisS\u00fbr\" width=\"1200\" height=\"800\" onerror=\"this.parentNode.style.display='none'\"></figure>\n    </div>\n    <div class=\"journey\">\n      <div class=\"journey-title\">Le parcours d'une commande</div>\n      <div class=\"journey-steps\">\n        <div class=\"jstep\"><div class=\"jdot\">1</div><div class=\"jtext\"><b>Pay\u00e9</b><span>L'argent de la cliente est gel\u00e9 en s\u00e9curit\u00e9</span></div></div>\n        <div class=\"jstep\"><div class=\"jdot\">2</div><div class=\"jtext\"><b>D\u00e9pos\u00e9</b><span>La vendeuse d\u00e9pose le colis au point relais</span></div></div>\n        <div class=\"jstep\"><div class=\"jdot\">3</div><div class=\"jtext\"><b>En route</b><span>Le colis est en transit</span></div></div>\n        <div class=\"jstep\"><div class=\"jdot\">4</div><div class=\"jtext\"><b>Arriv\u00e9</b><span>Le colis attend au point relais</span></div></div>\n        <div class=\"jstep scan\"><div class=\"jdot\">5</div><div class=\"jtext\"><b>Scann\u00e9 &amp; confirm\u00e9</b><span>La cliente v\u00e9rifie elle-m\u00eame et d\u00e9bloque le paiement</span></div></div>\n      </div>\n    </div>\n  </div>\n</section>\n\n<section class=\"alt\" id=\"comment\">\n  <div class=\"wrap\">\n    <div class=\"diff\">\n      <div class=\"diff-visual\">\n        <div class=\"tag\">Ce qui change vraiment</div>\n        <div class=\"line\">Chez les autres, un <b>agent</b> v\u00e9rifie le colis \u00e0 ta place.<br><br>Chez ColisS\u00fbr : <b>tu v\u00e9rifies, tu scannes, la vendeuse est pay\u00e9e.</b></div>\n        <figure class=\"qr-art\"><svg viewBox=\"0 0 320 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Un smartphone scanne le QR code coll\u00e9 sur un colis ferm\u00e9\">\n<ellipse cx=\"150\" cy=\"176\" rx=\"118\" ry=\"10\" fill=\"#000\" opacity=\".18\"/>\n<path d=\"M40 92 L150 70 L262 92 L262 168 L150 186 L40 168 Z\" fill=\"#E6D3AE\"/>\n<path d=\"M40 92 L150 112 L262 92 L150 70 Z\" fill=\"#F1E3C4\"/>\n<path d=\"M150 112 L262 92 L262 168 L150 186 Z\" fill=\"#D2BB8D\"/>\n<path d=\"M120 80 L150 86 L150 112 L120 106 Z\" fill=\"#fff\" opacity=\".35\"/>\n<g transform=\"translate(74 112) skewY(8)\">\n<rect width=\"74\" height=\"64\" rx=\"3\" fill=\"#fff\"/>\n<g transform=\"translate(10 6) scale(.86)\" fill=\"#16211B\"><rect x=\"0\" y=\"0\" width=\"2\" height=\"2\"/><rect x=\"0\" y=\"2\" width=\"2\" height=\"2\"/><rect x=\"0\" y=\"4\" width=\"2\" height=\"2\"/><rect x=\"0\" y=\"6\" width=\"2\" height=\"2\"/><rect x=\"0\" y=\"8\" width=\"2\" height=\"2\"/><rect x=\"0\" y=\"10\" width=\"2\" height=\"2\"/><rect x=\"0\" y=\"12\" width=\"2\" height=\"2\"/><rect x=\"2\" y=\"0\" width=\"2\" height=\"2\"/><rect x=\"2\" y=\"12\" width=\"2\" height=\"2\"/><rect x=\"4\" y=\"0\" width=\"2\" height=\"2\"/><rect x=\"4\" y=\"4\" width=\"2\" height=\"2\"/><rect x=\"4\" y=\"6\" width=\"2\" height=\"2\"/><rect x=\"4\" y=\"8\" width=\"2\" height=\"2\"/><rect x=\"4\" y=\"12\" width=\"2\" height=\"2\"/><rect x=\"6\" y=\"0\" width=\"2\" height=\"2\"/><rect x=\"6\" y=\"4\" width=\"2\" height=\"2\"/><rect x=\"6\" y=\"6\" width=\"2\" height=\"2\"/><rect x=\"6\" y=\"8\" width=\"2\" height=\"2\"/><rect x=\"6\" y=\"12\" width=\"2\" height=\"2\"/><rect x=\"8\" y=\"0\" width=\"2\" height=\"2\"/><rect x=\"8\" y=\"4\" width=\"2\" height=\"2\"/><rect x=\"8\" y=\"6\" width=\"2\" height=\"2\"/><rect x=\"8\" y=\"8\" width=\"2\" height=\"2\"/><rect x=\"8\" y=\"12\" width=\"2\" height=\"2\"/><rect x=\"10\" y=\"0\" width=\"2\" height=\"2\"/><rect x=\"10\" y=\"12\" width=\"2\" height=\"2\"/><rect x=\"12\" y=\"0\" width=\"2\" height=\"2\"/><rect x=\"12\" y=\"2\" width=\"2\" height=\"2\"/><rect x=\"12\" y=\"4\" width=\"2\" height=\"2\"/><rect x=\"12\" y=\"6\" width=\"2\" height=\"2\"/><rect x=\"12\" y=\"8\" width=\"2\" height=\"2\"/><rect x=\"12\" y=\"10\" width=\"2\" height=\"2\"/><rect x=\"12\" y=\"12\" width=\"2\" height=\"2\"/><rect x=\"22\" y=\"0\" width=\"2\" height=\"2\"/><rect x=\"22\" y=\"2\" width=\"2\" height=\"2\"/><rect x=\"22\" y=\"4\" width=\"2\" height=\"2\"/><rect x=\"22\" y=\"6\" width=\"2\" height=\"2\"/><rect x=\"22\" y=\"8\" width=\"2\" height=\"2\"/><rect x=\"22\" y=\"10\" width=\"2\" height=\"2\"/><rect x=\"22\" y=\"12\" width=\"2\" height=\"2\"/><rect x=\"24\" y=\"0\" width=\"2\" height=\"2\"/><rect x=\"24\" y=\"12\" width=\"2\" height=\"2\"/><rect x=\"26\" y=\"0\" width=\"2\" height=\"2\"/><rect x=\"26\" y=\"4\" width=\"2\" height=\"2\"/><rect x=\"26\" y=\"6\" width=\"2\" height=\"2\"/><rect x=\"26\" y=\"8\" width=\"2\" height=\"2\"/><rect x=\"26\" y=\"12\" width=\"2\" height=\"2\"/><rect x=\"28\" y=\"0\" width=\"2\" height=\"2\"/><rect x=\"28\" y=\"4\" width=\"2\" height=\"2\"/><rect x=\"28\" y=\"6\" width=\"2\" height=\"2\"/><rect x=\"28\" y=\"8\" width=\"2\" height=\"2\"/><rect x=\"28\" y=\"12\" width=\"2\" height=\"2\"/><rect x=\"30\" y=\"0\" width=\"2\" height=\"2\"/><rect x=\"30\" y=\"4\" width=\"2\" height=\"2\"/><rect x=\"30\" y=\"6\" width=\"2\" height=\"2\"/><rect x=\"30\" y=\"8\" width=\"2\" height=\"2\"/><rect x=\"30\" y=\"12\" width=\"2\" height=\"2\"/><rect x=\"32\" y=\"0\" width=\"2\" height=\"2\"/><rect x=\"32\" y=\"12\" width=\"2\" height=\"2\"/><rect x=\"34\" y=\"0\" width=\"2\" height=\"2\"/><rect x=\"34\" y=\"2\" width=\"2\" height=\"2\"/><rect x=\"34\" y=\"4\" width=\"2\" height=\"2\"/><rect x=\"34\" y=\"6\" width=\"2\" height=\"2\"/><rect x=\"34\" y=\"8\" width=\"2\" height=\"2\"/><rect x=\"34\" y=\"10\" width=\"2\" height=\"2\"/><rect x=\"34\" y=\"12\" width=\"2\" height=\"2\"/><rect x=\"0\" y=\"22\" width=\"2\" height=\"2\"/><rect x=\"0\" y=\"24\" width=\"2\" height=\"2\"/><rect x=\"0\" y=\"26\" width=\"2\" height=\"2\"/><rect x=\"0\" y=\"28\" width=\"2\" height=\"2\"/><rect x=\"0\" y=\"30\" width=\"2\" height=\"2\"/><rect x=\"0\" y=\"32\" width=\"2\" height=\"2\"/><rect x=\"0\" y=\"34\" width=\"2\" height=\"2\"/><rect x=\"2\" y=\"22\" width=\"2\" height=\"2\"/><rect x=\"2\" y=\"34\" width=\"2\" height=\"2\"/><rect x=\"4\" y=\"22\" width=\"2\" height=\"2\"/><rect x=\"4\" y=\"26\" width=\"2\" height=\"2\"/><rect x=\"4\" y=\"28\" width=\"2\" height=\"2\"/><rect x=\"4\" y=\"30\" width=\"2\" height=\"2\"/><rect x=\"4\" y=\"34\" width=\"2\" height=\"2\"/><rect x=\"6\" y=\"22\" width=\"2\" height=\"2\"/><rect x=\"6\" y=\"26\" width=\"2\" height=\"2\"/><rect x=\"6\" y=\"28\" width=\"2\" height=\"2\"/><rect x=\"6\" y=\"30\" width=\"2\" height=\"2\"/><rect x=\"6\" y=\"34\" width=\"2\" height=\"2\"/><rect x=\"8\" y=\"22\" width=\"2\" height=\"2\"/><rect x=\"8\" y=\"26\" width=\"2\" height=\"2\"/><rect x=\"8\" y=\"28\" width=\"2\" height=\"2\"/><rect x=\"8\" y=\"30\" width=\"2\" height=\"2\"/><rect x=\"8\" y=\"34\" width=\"2\" height=\"2\"/><rect x=\"10\" y=\"22\" width=\"2\" height=\"2\"/><rect x=\"10\" y=\"34\" width=\"2\" height=\"2\"/><rect x=\"12\" y=\"22\" width=\"2\" height=\"2\"/><rect x=\"12\" y=\"24\" width=\"2\" height=\"2\"/><rect x=\"12\" y=\"26\" width=\"2\" height=\"2\"/><rect x=\"12\" y=\"28\" width=\"2\" height=\"2\"/><rect x=\"12\" y=\"30\" width=\"2\" height=\"2\"/><rect x=\"12\" y=\"32\" width=\"2\" height=\"2\"/><rect x=\"12\" y=\"34\" width=\"2\" height=\"2\"/><rect x=\"0\" y=\"16\" width=\"2\" height=\"2\"/><rect x=\"0\" y=\"18\" width=\"2\" height=\"2\"/><rect x=\"2\" y=\"18\" width=\"2\" height=\"2\"/><rect x=\"4\" y=\"18\" width=\"2\" height=\"2\"/><rect x=\"6\" y=\"16\" width=\"2\" height=\"2\"/><rect x=\"8\" y=\"16\" width=\"2\" height=\"2\"/><rect x=\"8\" y=\"18\" width=\"2\" height=\"2\"/><rect x=\"10\" y=\"16\" width=\"2\" height=\"2\"/><rect x=\"10\" y=\"18\" width=\"2\" height=\"2\"/><rect x=\"12\" y=\"16\" width=\"2\" height=\"2\"/><rect x=\"14\" y=\"16\" width=\"2\" height=\"2\"/><rect x=\"14\" y=\"18\" width=\"2\" height=\"2\"/><rect x=\"16\" y=\"6\" width=\"2\" height=\"2\"/><rect x=\"16\" y=\"10\" width=\"2\" height=\"2\"/><rect x=\"16\" y=\"14\" width=\"2\" height=\"2\"/><rect x=\"16\" y=\"16\" width=\"2\" height=\"2\"/><rect x=\"16\" y=\"18\" width=\"2\" height=\"2\"/><rect x=\"16\" y=\"20\" width=\"2\" height=\"2\"/><rect x=\"16\" y=\"24\" width=\"2\" height=\"2\"/><rect x=\"16\" y=\"30\" width=\"2\" height=\"2\"/><rect x=\"16\" y=\"34\" width=\"2\" height=\"2\"/><rect x=\"18\" y=\"0\" width=\"2\" height=\"2\"/><rect x=\"18\" y=\"2\" width=\"2\" height=\"2\"/><rect x=\"18\" y=\"6\" width=\"2\" height=\"2\"/><rect x=\"18\" y=\"8\" width=\"2\" height=\"2\"/><rect x=\"18\" y=\"12\" width=\"2\" height=\"2\"/><rect x=\"18\" y=\"14\" width=\"2\" height=\"2\"/><rect x=\"18\" y=\"20\" width=\"2\" height=\"2\"/><rect x=\"18\" y=\"30\" width=\"2\" height=\"2\"/><rect x=\"18\" y=\"34\" width=\"2\" height=\"2\"/><rect x=\"20\" y=\"16\" width=\"2\" height=\"2\"/><rect x=\"20\" y=\"20\" width=\"2\" height=\"2\"/><rect x=\"20\" y=\"24\" width=\"2\" height=\"2\"/><rect x=\"20\" y=\"34\" width=\"2\" height=\"2\"/><rect x=\"22\" y=\"22\" width=\"2\" height=\"2\"/><rect x=\"22\" y=\"32\" width=\"2\" height=\"2\"/><rect x=\"24\" y=\"22\" width=\"2\" height=\"2\"/><rect x=\"24\" y=\"24\" width=\"2\" height=\"2\"/><rect x=\"24\" y=\"28\" width=\"2\" height=\"2\"/><rect x=\"24\" y=\"32\" width=\"2\" height=\"2\"/><rect x=\"24\" y=\"34\" width=\"2\" height=\"2\"/><rect x=\"26\" y=\"16\" width=\"2\" height=\"2\"/><rect x=\"26\" y=\"20\" width=\"2\" height=\"2\"/><rect x=\"26\" y=\"22\" width=\"2\" height=\"2\"/><rect x=\"26\" y=\"24\" width=\"2\" height=\"2\"/><rect x=\"26\" y=\"28\" width=\"2\" height=\"2\"/><rect x=\"26\" y=\"30\" width=\"2\" height=\"2\"/><rect x=\"28\" y=\"20\" width=\"2\" height=\"2\"/><rect x=\"28\" y=\"22\" width=\"2\" height=\"2\"/><rect x=\"28\" y=\"24\" width=\"2\" height=\"2\"/><rect x=\"28\" y=\"30\" width=\"2\" height=\"2\"/><rect x=\"28\" y=\"32\" width=\"2\" height=\"2\"/><rect x=\"28\" y=\"34\" width=\"2\" height=\"2\"/><rect x=\"30\" y=\"16\" width=\"2\" height=\"2\"/><rect x=\"30\" y=\"22\" width=\"2\" height=\"2\"/><rect x=\"30\" y=\"24\" width=\"2\" height=\"2\"/><rect x=\"30\" y=\"26\" width=\"2\" height=\"2\"/><rect x=\"30\" y=\"28\" width=\"2\" height=\"2\"/><rect x=\"32\" y=\"22\" width=\"2\" height=\"2\"/><rect x=\"32\" y=\"32\" width=\"2\" height=\"2\"/><rect x=\"32\" y=\"34\" width=\"2\" height=\"2\"/><rect x=\"34\" y=\"16\" width=\"2\" height=\"2\"/><rect x=\"34\" y=\"20\" width=\"2\" height=\"2\"/><rect x=\"34\" y=\"22\" width=\"2\" height=\"2\"/><rect x=\"34\" y=\"24\" width=\"2\" height=\"2\"/><rect x=\"34\" y=\"26\" width=\"2\" height=\"2\"/><rect x=\"34\" y=\"28\" width=\"2\" height=\"2\"/><rect x=\"34\" y=\"30\" width=\"2\" height=\"2\"/><rect x=\"34\" y=\"32\" width=\"2\" height=\"2\"/><rect x=\"34\" y=\"34\" width=\"2\" height=\"2\"/></g>\n</g>\n<g transform=\"translate(196 6) rotate(14)\">\n<path d=\"M6 108 Q-6 138 6 176 H70 Q84 140 72 108 Z\" fill=\"#8A5A3C\"/>\n<rect x=\"0\" y=\"0\" width=\"74\" height=\"132\" rx=\"13\" fill=\"#16211B\"/>\n<rect x=\"5\" y=\"6\" width=\"64\" height=\"120\" rx=\"9\" fill=\"#F2F8F4\"/>\n<g stroke=\"#E8A33D\" stroke-width=\"3.5\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M18 36 V26 H28\"/><path d=\"M56 26 H66 V36\"/><path d=\"M18 80 V90 H28\"/><path d=\"M56 90 H66 V80\"/></g>\n<rect x=\"22\" y=\"52\" width=\"38\" height=\"3\" rx=\"1.5\" fill=\"#E8A33D\"/>\n<circle cx=\"37\" cy=\"108\" r=\"7\" fill=\"#0E6B4F\"/><path d=\"M33.5 108 l2.6 2.8 l5 -5.4\" stroke=\"#fff\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n<rect x=\"26\" y=\"1.5\" width=\"22\" height=\"4\" rx=\"2\" fill=\"#0B0F19\"/>\n<g fill=\"#8A5A3C\" stroke=\"#6E4630\" stroke-width=\"1.2\"><rect x=\"66\" y=\"64\" width=\"16\" height=\"15\" rx=\"7.5\"/><rect x=\"66\" y=\"80\" width=\"16\" height=\"15\" rx=\"7.5\"/><rect x=\"64\" y=\"96\" width=\"16\" height=\"15\" rx=\"7.5\"/><rect x=\"-9\" y=\"92\" width=\"20\" height=\"17\" rx=\"8.5\" transform=\"rotate(-18 1 100)\"/></g>\n</g>\n\n</svg></figure>\n      \n      </div>\n      <div>\n        <div class=\"section-head\" style=\"margin-bottom:28px;\">\n          <h2>Une garantie des deux c\u00f4t\u00e9s</h2>\n          <p>Personne n'est pris au d\u00e9pourvu \u2014 ni l'acheteuse, ni la vendeuse.</p>\n        </div>\n        <div class=\"guarantees\">\n          <div class=\"g-col\">\n            <h3>Pour l'acheteuse</h3>\n            <ul>\n              <li><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M3 8.5l3.2 3.2L13 4.5\" stroke=\"#0E6B4F\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Argent rendu si le colis n'arrive jamais</li>\n              <li><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M3 8.5l3.2 3.2L13 4.5\" stroke=\"#0E6B4F\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Rembours\u00e9e si le produit n'est pas conforme</li>\n              <li><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M3 8.5l3.2 3.2L13 4.5\" stroke=\"#0E6B4F\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Elle seule d\u00e9cide quand l'argent part</li>\n            </ul>\n          </div>\n          <div class=\"g-col\">\n            <h3>Pour la vendeuse</h3>\n            <ul>\n              <li><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M3 8.5l3.2 3.2L13 4.5\" stroke=\"#0E6B4F\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Paiement garanti d\u00e8s l'envoi du colis</li>\n              <li><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M3 8.5l3.2 3.2L13 4.5\" stroke=\"#0E6B4F\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Vers\u00e9 automatiquement si la cliente ne vient pas</li>\n              <li><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M3 8.5l3.2 3.2L13 4.5\" stroke=\"#0E6B4F\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Plus de clientes qui n'osaient pas commander de loin</li>\n            </ul>\n          </div>\n        </div>\n      </div>\n    </div>\n  </div>\n</section>\n\n<section id=\"tarifs\">\n  <div class=\"wrap\">\n    <div class=\"section-head\">\n      <h2>Des frais clairs, pas de surprise</h2>\n      <p>Pr\u00e9lev\u00e9s uniquement sur la part de la vendeuse, \u00e0 la vente r\u00e9ussie. Jamais ajout\u00e9s au prix affich\u00e9 \u00e0 la cliente.</p>\n    </div>\n    <div class=\"fees-table\">\n      <div class=\"fee-row\"><span>M\u00eame ville</span><span>3 %</span></div>\n      <div class=\"fee-row\"><span>Entre villes</span><span>5 %</span></div>\n      <div class=\"fee-row\"><span>Entre pays</span><span>8 %</span></div>\n    </div>\n    <p class=\"fee-note\">Aucune commission sur une vente annul\u00e9e ou rembours\u00e9e \u2014 tu ne payes que quand \u00e7a marche.</p>\n  </div>\n</section>\n\n<section class=\"alt\">\n  <div class=\"wrap market-grid\">\n    <div class=\"phone-mock\">\n      <div class=\"phone-screen\">\n        <div class=\"phone-top\">ColisS\u00fbr</div>\n        <div class=\"badge-verif\">\u2713 Vendeuse v\u00e9rifi\u00e9e</div>\n        <div class=\"pgrid\">\n          <div class=\"pcard\"><div class=\"ph\"><img src=\"cardigan.jpg\" alt=\"Cardigan ray\u00e9\" loading=\"lazy\"></div><div class=\"pt\"><b>Cardigan ray\u00e9</b>Yaound\u00e9<div class=\"price\">5 000 FCFA</div></div></div>\n          <div class=\"pcard\"><div class=\"ph\"><img src=\"sac.jpg\" alt=\"Sac \u00e0 main\" loading=\"lazy\"></div><div class=\"pt\"><b>Sac \u00e0 main</b>Douala<div class=\"price\">8 000 FCFA</div></div></div>\n          <div class=\"pcard\"><div class=\"ph\"><img src=\"sneakers.jpg\" alt=\"Baskets\" loading=\"lazy\"></div><div class=\"pt\"><b>Baskets</b>Bafoussam<div class=\"price\">15 000 FCFA</div></div></div>\n          <div class=\"pcard\"><div class=\"ph\"><img src=\"collier.jpg\" alt=\"Collier\" loading=\"lazy\"></div><div class=\"pt\"><b>Collier</b>Yaound\u00e9<div class=\"price\">2 000 FCFA</div></div></div>\n        </div>\n      </div>\n    </div>\n    <div>\n      <div class=\"section-head\" style=\"margin-bottom:20px;\">\n        <h2>Un catalogue, pas juste une conversation</h2>\n        <p>Chaque vendeuse publie sa boutique avec ses vraies photos, son badge de confiance gagn\u00e9 \u00e0 la main (3 ventes confirm\u00e9es minimum), et les avis laiss\u00e9s par ses clientes \u2014 directement dans l'appli, pas sur une page s\u00e9par\u00e9e.</p>\n      </div>\n      <a href=\"#\" class=\"btn btn-primary\" onclick=\"parent.postMessage('enter-app','*');return false;\">Voir un catalogue</a>\n    </div>\n  </div>\n</section>\n\n<section id=\"vendre\">\n  <div class=\"wrap\">\n    <div class=\"section-head\">\n      <h2>Pens\u00e9 pour les vendeuses de WhatsApp et Facebook</h2>\n    </div>\n    <div class=\"niche-card\">\n      <svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\"><rect x=\"6\" y=\"6\" width=\"36\" height=\"36\" rx=\"10\" fill=\"#F2F8F4\"/><path d=\"M14 20h20M14 26h14\" stroke=\"#0E6B4F\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><circle cx=\"33\" cy=\"30\" r=\"7\" fill=\"#0E6B4F\"/><path d=\"M30 30l2 2 4-4\" stroke=\"#fff\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n      <div>\n        <h3>Un seul lien pour toute ta boutique</h3>\n        <p>Pas besoin de cr\u00e9er une commande \u00e0 chaque message. Partage le lien de ton catalogue une fois dans tes groupes \u2014 chaque cliente qui l'ouvre peut choisir, payer et suivre son colis directement, sans que tu aies \u00e0 intervenir.</p>\n      </div>\n    </div>\n  </div>\n</section>\n\n<section class=\"alt\">\n  <div class=\"wrap\">\n    <div class=\"footcta\">\n      <h2>Pr\u00eate \u00e0 vendre sans craindre les impay\u00e9s ?</h2>\n      <a href=\"#\" class=\"btn btn-primary\" onclick=\"parent.postMessage('enter-app','*');return false;\">Cr\u00e9er mon compte vendeuse</a>\n    </div>\n  </div>\n</section>\n\n<footer>\n  <div class=\"wrap\">\n    <div class=\"footbottom\">\n      <span>\u00a9 2026 ColisS\u00fbr \u2014 Cameroun</span>\n      <span>WhatsApp : contact \u00e0 venir</span>\n    </div>\n  </div>\n</footer>\n\n</body>\n</html>\n";
+
+var state = {
+  role: 'vendeur',
+  order: null,
+  draft: { type: 'inter_ville' },
+  showBalance: false,
+  roleLocked: false,
+  fromLink: false,
+  vendorMode: null,
+  catalogDraft: {},
+  catalogBrowse: null
+};
+
+var SVG_BOX =
+  '<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">' +
+    '<circle cx="80" cy="78" r="60" fill="#0E6B4F" opacity="0.08"/>' +
+    '<circle cx="128" cy="40" r="6" fill="#DCE8E1"/>' +
+    '<circle cx="24" cy="112" r="4.5" fill="#0E6B4F" opacity="0.4"/>' +
+    '<circle cx="134" cy="104" r="3.5" fill="#5C6B63" opacity="0.3"/>' +
+    '<path d="M44 62 Q44 44 62 44 L98 44 Q116 44 116 62 L120 122 Q120 132 110 132 L50 132 Q40 132 40 122 Z" fill="#F2F8F4" stroke="#0E6B4F" stroke-width="1.5"/>' +
+    '<path d="M58 64 Q66 70 80 70 Q94 70 102 64" fill="none" stroke="#DCE8E1" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M60 44 Q60 26 80 26 Q100 26 100 44" fill="none" stroke="#0E6B4F" stroke-width="4" stroke-linecap="round"/>' +
+    '<g transform="rotate(-18 50 52)">' +
+      '<rect x="36" y="42" width="22" height="16" rx="4" fill="#F2F8F4" stroke="#0E6B4F" stroke-width="1.5"/>' +
+      '<circle cx="42" cy="50" r="2" fill="#0E6B4F"/>' +
+    '</g>' +
+    '<circle cx="114" cy="110" r="24" fill="#0E6B4F"/>' +
+    '<path d="M103 110 l7 7 l15 -16" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+  '</svg>';
+
+var SVG_HANDOFF =
+  '<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">' +
+    '<circle cx="36" cy="28" r="14" fill="#0E6B4F"/>' +
+    '<path d="M12 100 Q12 60 36 60 Q60 60 60 100 Z" fill="#0E6B4F"/>' +
+    '<circle cx="184" cy="28" r="14" fill="#0A4F3A"/>' +
+    '<path d="M160 100 Q160 60 184 60 Q208 60 208 100 Z" fill="#0A4F3A"/>' +
+    '<path d="M60 80 Q78 80 88 80" stroke="#0E6B4F" stroke-width="6" stroke-linecap="round" fill="none"/>' +
+    '<path d="M160 80 Q142 80 132 80" stroke="#0A4F3A" stroke-width="6" stroke-linecap="round" fill="none"/>' +
+    '<rect x="86" y="62" width="48" height="36" rx="4" fill="#F2F8F4" stroke="#0E6B4F" stroke-width="1.5"/>' +
+    '<rect x="86" y="62" width="48" height="10" fill="#DCE8E1"/>' +
+    '<line x1="110" y1="62" x2="110" y2="98" stroke="#0E6B4F" stroke-width="3"/>' +
+  '</svg>';
+
+var SVG_VAULT =
+  '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect x="18" y="46" width="84" height="58" rx="10" fill="#F2F8F4" stroke="#0E6B4F" stroke-width="1.5"/>' +
+    '<rect x="18" y="46" width="84" height="14" rx="7" fill="#DCE8E1"/>' +
+    '<path d="M40 46 V32 a20 20 0 0 1 40 0 V46" fill="none" stroke="#0E6B4F" stroke-width="8"/>' +
+    '<circle cx="60" cy="76" r="10" fill="#0E6B4F"/>' +
+    '<rect x="56" y="80" width="8" height="14" rx="3" fill="#0E6B4F"/>' +
+  '</svg>';
+
+function illustration(svg, small){
+  return '<div class="illustration' + (small ? ' small' : '') + '">' + svg + '</div>';
+}
+
+function toBase64Unicode(str){
+  var bytes = new TextEncoder().encode(str);
+  var binary = '';
+  for(var i = 0; i < bytes.length; i++){ binary += String.fromCharCode(bytes[i]); }
+  return btoa(binary);
+}
+
+function fromBase64Unicode(b64){
+  var binary = atob(b64);
+  var bytes = new Uint8Array(binary.length);
+  for(var i = 0; i < binary.length; i++){ bytes[i] = binary.charCodeAt(i); }
+  return new TextDecoder().decode(bytes);
+}
+
+function encodeOrder(o){
+  var full = {
+    i:o.id, t:o.typeTransaction, p:o.produit, vt:o.vendeurTel,
+    ct:o.clientTel, pr:o.prix, f:o.frais, tt:o.total,
+    c:o.commission, k:o.commissionClient, d:o.depart, a:o.arrivee,
+    s:o.statut, pl:o.pointRelais, q:o.qr,
+    ac:o.agentCode, cc:o.clientCode,
+    af:o.agentConfirmed, cf:o.clientConfirmed, op:o.operateur
+  };
+  var payload = {};
+  for(var key in full){
+    if(full[key] !== null && full[key] !== '' && full[key] !== false && full[key] !== undefined){
+      payload[key] = full[key];
+    }
+  }
+  return encodeURIComponent(toBase64Unicode(JSON.stringify(payload)));
+}
+
+function decodeOrder(str){
+  try{
+    var payload = JSON.parse(fromBase64Unicode(decodeURIComponent(str)));
+    return {
+      id: payload.i, typeTransaction: payload.t || 'inter_ville',
+      produit: payload.p, vendeurTel: payload.vt || '', clientTel: payload.ct || '',
+      prix: payload.pr, frais: payload.f,
+      total: payload.tt, commission: payload.c, commissionClient: payload.k || 0, depart: payload.d, arrivee: payload.a,
+      statut: payload.s || 'attente_paiement',
+      pointRelais: payload.pl || null, qr: payload.q || null,
+      agentCode: payload.ac || null, clientCode: payload.cc || null,
+      agentConfirmed: !!payload.af, clientConfirmed: !!payload.cf,
+      operateur: payload.op || null
+    };
+  } catch(e){
+    return null;
+  }
+}
+
+function statusRank(statut){
+  var ranks = {
+    attente_paiement: 0, confirmation_paiement: 1, gele: 2,
+    remise_directe: 3, en_route: 3, arrive: 4, libere: 5, rembourse: 5, annule: 5
+  };
+  return ranks.hasOwnProperty(statut) ? ranks[statut] : 0;
+}
+
+function buildOrderLink(o){
+  var base = window.location.href.split('?')[0].split('#')[0];
+  if(apiOn() && isServerOrder(o) && o.clientKey) return base + '?o=' + o.id + '.' + o.clientKey;
+  return base + '?o=' + encodeOrder(o);
+}
+
+// Même encodage que buildOrderLink, mais ce lien ouvre la commande côté
+// VENDEUSE sur l'appareil qui clique — indispensable pour les commandes
+// nées d'un achat catalogue, que la vendeuse n'a jamais créées elle-même
+// et qui n'existent donc pas encore sur son téléphone.
+function buildVendorOrderLink(o){
+  var base = window.location.href.split('?')[0].split('#')[0];
+  if(apiOn() && isServerOrder(o)) return base + '?ov=' + o.id;
+  return base + '?ov=' + encodeOrder(o);
+}
+
+function loadVendorOrderFromLink(){
+  var params = new URLSearchParams(window.location.search);
+  var o = params.get('ov');
+  if(!o) return false;
+  var decoded = decodeOrder(o);
+  if(!decoded) return false;
+
+  var saved = null;
+  try{
+    var raw = localStorage.getItem('cs_order_' + decoded.id);
+    if(raw) saved = JSON.parse(raw);
+  } catch(e){}
+
+  state.order = (saved && statusRank(saved.statut) >= statusRank(decoded.statut)) ? saved : decoded;
+  state.role = 'vendeur';
+  addToVendorHistory(state.order.id);
+  try{ localStorage.setItem('cs_vendor_active_id', state.order.id); } catch(e){}
+  persistOrder();
+  return true;
+}
+
+function openExternalLink(url){
+  var a = document.createElement('a');
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function shareOnWhatsApp(o){
+  var lien = buildOrderLink(o);
+  var texte = 'Bonjour ! Voici ta commande ColisSûr :\n' +
+    o.produit + '\n' +
+    'Total à payer (produit + frais d\'expédition) : ' + fcfa(o.total) + '\n' +
+    'Ton argent reste protégé jusqu\'à ce que tu confirmes avoir reçu ton colis.\n' +
+    'Clique ici pour payer en sécurité : ' + lien;
+  var url = 'https://wa.me/?text=' + encodeURIComponent(texte);
+  openExternalLink(url);
+  if(o.photoProduit){
+    window.alert('N\'oublie pas d\'envoyer aussi la photo du produit en pièce jointe, juste après ce message WhatsApp — elle ne part pas automatiquement avec le lien.');
+  }
+}
+
+function notifyVendeurPaiement(o){
+  var lien = buildVendorOrderLink(o);
+  var texte = '✅ J\'ai payé la commande ' + o.id + ' (' + o.produit + ', ' + fcfa(o.total) + ') sur ColisSûr.\n' +
+    (o.typeTransaction === 'meme_ville' ? 'Tu peux me remettre le colis en main propre quand tu veux.' : 'Tu peux procéder à l\'envoi du colis.') + '\n' +
+    'Ouvre ce lien pour voir et suivre cette commande : ' + lien;
+  var url = 'https://wa.me/' + o.vendeurTel + '?text=' + encodeURIComponent(texte);
+  openExternalLink(url);
+}
+
+function notifyVendeurConfirmation(o, conforme){
+  var lien = buildVendorOrderLink(o);
+  var texte = conforme
+    ? '✅ J\'ai bien reçu mon colis (' + o.produit + ', commande ' + o.id + ') et j\'ai confirmé sur ColisSûr — le paiement de ' + fcfa(o.prix - o.commission) + ' t\'a été envoyé.\nVoir la commande : ' + lien
+    : '❌ Le colis (' + o.produit + ', commande ' + o.id + ') n\'était pas conforme, j\'ai signalé un refus sur ColisSûr. Le colis va repartir vers toi.\nVoir la commande : ' + lien;
+  var url = 'https://wa.me/' + o.vendeurTel + '?text=' + encodeURIComponent(texte);
+  openExternalLink(url);
+}
+
+function notifyClientEnRoute(o){
+  if(!o.clientTel) return;
+  var lien = buildOrderLink(o);
+  var texte = '📦 Ton colis (' + o.produit + ') vient d\'être envoyé, en route vers ' + o.arrivee + ' !\n' +
+    'Suis l\'avancement ici : ' + lien;
+  var url = 'https://wa.me/' + o.clientTel + '?text=' + encodeURIComponent(texte);
+  openExternalLink(url);
+}
+
+function notifyClientArrive(o){
+  if(!o.clientTel) return;
+  var lien = buildOrderLink(o);
+  var texte = '✅ Ton colis (' + o.produit + ') est arrivé à ' + o.pointRelais + ' ! Tu peux venir le récupérer.\n' +
+    'Ouvre ce lien pour vérifier et confirmer : ' + lien;
+  var url = 'https://wa.me/' + o.clientTel + '?text=' + encodeURIComponent(texte);
+  openExternalLink(url);
+}
+
+function notifyClientRemiseDirecte(o){
+  if(!o.clientTel) return;
+  var lien = buildOrderLink(o);
+  var texte = '✅ Je viens de te remettre ton colis (' + o.produit + ') en main propre !\n' +
+    'Ouvre ce lien pour vérifier et confirmer que tout est conforme, pour que le paiement soit débloqué : ' + lien;
+  var url = 'https://wa.me/' + o.clientTel + '?text=' + encodeURIComponent(texte);
+  openExternalLink(url);
+}
+
+function loadOrderFromLink(){
+  var params = new URLSearchParams(window.location.search);
+  var o = params.get('o');
+  if(!o) return false;
+  var decoded = decodeOrder(o);
+  if(!decoded) return false;
+
+  var saved = null;
+  try{
+    var raw = localStorage.getItem('cs_order_' + decoded.id);
+    if(raw) saved = JSON.parse(raw);
+  } catch(e){}
+
+  if(saved && statusRank(saved.statut) >= statusRank(decoded.statut)){
+    state.order = saved;
+  } else {
+    state.order = decoded;
+  }
+  state.role = 'client';
+  state.fromLink = true;
+  persistOrder();
+  return true;
+}
+
+function loadCatalogFromLink(){
+  var params = new URLSearchParams(window.location.search);
+  var c = params.get('cat');
+  if(!c) return false;
+  var cat = decodeCatalog(c);
+  if(!cat) return false;
+  state.catalogBrowse = cat;
+  state.role = 'client';
+  return true;
+}
+
+function buyFromCatalog(itemId){
+  var cat = state.catalogBrowse;
+  var item = cat.items.filter(function(it){ return it.id === itemId; })[0];
+  if(!item) return;
+
+  var arrivee = cat.depart;
+  if(cat.typeTransaction !== 'meme_ville'){
+    var saisie = window.prompt('Ta ville de livraison :', '');
+    if(!saisie || !saisie.trim()) return;
+    arrivee = saisie.trim();
+  }
+
+  if(apiOn() && cat.vendorId){
+    screen(illustration(SVG_VAULT, true) + '<h2>Création de ta commande…</h2><p class="lead">Un instant.</p>');
+    apiFetch('POST', '/api/orders', { source: 'catalog', vendorId: cat.vendorId, itemId: itemId, arrivee: arrivee }, 'client', null, 60000).then(function(d){
+      var bought = orderFromServer(d.order, null);
+      bought.clientKey = d.clientKey;
+      state.order = bought;
+      state.catalogBrowse = null;
+      state.role = 'client';
+      state.fromLink = true;
+      lockClientRole();
+      persistOrder();
+      render();
+    }).catch(function(e){ window.alert(e.message); render(); });
+    return;
+  }
+  var ratesBuy = commissionRates(cat.typeTransaction);
+  state.order = {
+    id: genCode(),
+    typeTransaction: cat.typeTransaction,
+    produit: item.nom,
+    vendeurTel: cat.vendeurTel,
+    clientTel: '',
+    prix: item.prix,
+    frais: item.frais,
+    commission: item.prix * ratesBuy.vendeur,
+    commissionClient: item.prix * ratesBuy.client,
+    total: item.prix + item.frais + (item.prix * ratesBuy.client),
+    depart: cat.depart,
+    arrivee: arrivee,
+    statut: 'attente_paiement',
+    pointRelais: null,
+    qr: null,
+    agentCode: null,
+    clientCode: null,
+    agentConfirmed: false,
+    clientConfirmed: false,
+    operateur: null
+  };
+  state.catalogBrowse = null;
+  state.role = 'client';
+  state.fromLink = true;
+  lockClientRole();
+  persistOrder();
+  render();
+}
+
+function persistOrder(){
+  if(!state.order) return;
+  try{
+    localStorage.setItem('cs_order_' + state.order.id, JSON.stringify(state.order));
+    if(state.role === 'vendeur' && !state.fromLink){
+      localStorage.setItem('cs_vendor_active_id', state.order.id);
+    }
+  } catch(e){}
+  if(apiOn()) syncPush();
+}
+
+function loadVendorOrder(){
+  try{
+    var activeId = localStorage.getItem('cs_vendor_active_id');
+    if(!activeId) return false;
+    var raw = localStorage.getItem('cs_order_' + activeId);
+    if(!raw) return false;
+    state.order = JSON.parse(raw);
+    return true;
+  } catch(e){
+    return false;
+  }
+}
+
+function getSavedOrders(){
+  var list = [];
+  try{
+    for(var i = 0; i < localStorage.length; i++){
+      var key = localStorage.key(i);
+      if(key && key.indexOf('cs_order_') === 0){
+        try{ list.push(JSON.parse(localStorage.getItem(key))); } catch(e){}
+      }
+    }
+  } catch(e){}
+  return list;
+}
+
+function resumeOrder(id){
+  try{
+    var raw = localStorage.getItem('cs_order_' + id);
+    if(!raw) return;
+    state.order = JSON.parse(raw);
+    state.role = 'client';
+    state.fromLink = true;
+    lockClientRole();
+    render();
+  } catch(e){}
+}
+
+function statutLabel(statut){
+  var map = {
+    attente_paiement: 'En attente de paiement',
+    confirmation_paiement: 'Confirmation en cours',
+    gele: 'Payée — argent gelé',
+    remise_directe: 'En attente de ta confirmation',
+    en_route: 'Colis en route',
+    arrive: 'Colis arrivé — à vérifier',
+    libere: 'Terminée — colis reçu',
+    rembourse: 'Remboursée',
+    expire_vendeur: 'Non récupéré — reversé à la vendeuse',
+    expire_client: 'Colis non envoyé — remboursée',
+    annule: 'Annulée'
+  };
+  return map[statut] || statut;
+}
+
+// Commission partagée : une part prélevée sur la vendeuse (sur son prix),
+// une part ajoutée au total payé par la cliente. Les deux s'additionnent
+// pour couvrir les frais du prestataire de paiement et garder une marge.
+function commissionRates(typeTransaction){
+  if(typeTransaction === 'meme_ville') return { vendeur: 0.01, client: 0.01 };
+  if(typeTransaction === 'international') return { vendeur: 0.04, client: 0.04 };
+  return { vendeur: 0.02, client: 0.01 }; // inter_ville
+}
+// Gardé pour l'affichage du taux total (vendeuse + cliente additionnés).
+function commissionRate(typeTransaction){
+  var r = commissionRates(typeTransaction);
+  return r.vendeur + r.client;
+}
+
+function fcfa(n){ return Math.round(n).toLocaleString('fr-FR') + ' FCFA'; }
+
+// Petites icônes traits fins (remplacent les émojis dans la navigation
+// principale — rendu cohérent sur tous les téléphones, contrairement
+// aux émojis qui changent de style selon la marque du téléphone).
+var ICONS = {
+  lock: '<path d="M6 9V6.5a4 4 0 0 1 8 0V9"/><rect x="4.5" y="9" width="11" height="8.5" rx="1.8"/><circle cx="10" cy="13" r="1.15" fill="currentColor" stroke="none"/>',
+  chat: '<path d="M3 9.5c0-3.3 3.1-6 7-6s7 2.7 7 6-3.1 6-7 6c-.8 0-1.6-.1-2.3-.4L4 17l1-3.6c-1.3-1-2-2.4-2-3.9Z"/>',
+  bag: '<path d="M5.5 7h9l.8 10.2a1.5 1.5 0 0 1-1.5 1.6H6.2a1.5 1.5 0 0 1-1.5-1.6L5.5 7Z"/><path d="M7.3 7V5.8a2.7 2.7 0 0 1 5.4 0V7"/>',
+  clipboard: '<rect x="5" y="4.5" width="10" height="13" rx="1.6"/><rect x="7.3" y="3" width="5.4" height="3" rx="1"/><path d="M7.5 10h5M7.5 13h5"/>',
+  user: '<circle cx="10" cy="7" r="3"/><path d="M4 17c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/>',
+  gear: '<circle cx="10" cy="10" r="2.6"/><path d="M10 3.3v1.9M10 14.8v1.9M16.7 10h-1.9M5.2 10H3.3M14.7 5.3l-1.3 1.3M6.6 13.4l-1.3 1.3M14.7 14.7l-1.3-1.3M6.6 6.6 5.3 5.3"/>',
+  help: '<circle cx="10" cy="10" r="7"/><path d="M7.8 7.8a2.2 2.2 0 1 1 3.3 2.6c-.7.5-1.1 1-1.1 1.9"/><circle cx="10" cy="14" r="0.15" fill="currentColor" stroke="currentColor" stroke-width="1.4"/>',
+  camera: '<path d="M4 7.5a1.5 1.5 0 0 1 1.5-1.5h1.3l.8-1.3h4.8l.8 1.3h1.3A1.5 1.5 0 0 1 16 7.5v7A1.5 1.5 0 0 1 14.5 16h-9A1.5 1.5 0 0 1 4 14.5v-7Z"/><circle cx="10" cy="11" r="2.6"/>',
+  search: '<circle cx="8.8" cy="8.8" r="5.3"/><path d="M16.5 16.5l-3.8-3.8"/>',
+  star: '<path d="M10 2.8l2.1 4.4 4.8.6-3.5 3.4.9 4.8L10 13.6l-4.3 2.4.9-4.8-3.5-3.4 4.8-.6Z"/>'
+};
+// Images par défaut pour un produit du catalogue, quand la vendeuse n'a
+// pas de vraie photo sous la main. Ce sont des dessins simples (pas des
+// photos) : ils restent légers et peuvent donc voyager dans le lien
+// partagé, contrairement à une vraie photo — la cliente les voit aussi.
+var PRODUCT_DEFAULTS = {
+  sac: { label: 'Sac', couleur: '#C17D1F', forme: '<path d="M25 40 Q25 25 42 25 L58 25 Q75 25 75 40 L78 78 Q78 86 70 86 L30 86 Q22 86 22 78 Z"/><path d="M36 25 Q36 12 50 12 Q64 12 64 25" fill="none" stroke="#092A27" stroke-width="4"/>' },
+  chaussures: { label: 'Chaussures', couleur: '#17524C', forme: '<path d="M14 62 Q14 52 26 50 L48 46 Q56 44 62 50 L80 58 Q88 61 88 70 L88 76 L14 76 Z"/><path d="M26 50 L26 62 M48 46 L50 60" stroke="#092A27" stroke-width="2.5" fill="none"/>' },
+  vetement: { label: 'Vêtement', couleur: '#A5680F', forme: '<path d="M36 18 L50 28 L64 18 L80 28 L72 42 L64 36 L64 86 L36 86 L36 36 L28 42 L20 28 Z"/>' },
+  telephone: { label: 'Téléphone', couleur: '#092A27', forme: '<rect x="32" y="12" width="36" height="76" rx="8"/><rect x="38" y="20" width="24" height="52" rx="2" fill="#EEF1EB"/><circle cx="50" cy="80" r="3" fill="#EEF1EB"/>' },
+  nourriture: { label: 'Alimentaire', couleur: '#B23A2E', forme: '<circle cx="50" cy="52" r="34"/><path d="M50 18 Q56 28 50 36 Q44 28 50 18 Z" fill="#2F7D4F"/>' },
+  bijou: { label: 'Bijou / accessoire', couleur: '#C17D1F', forme: '<path d="M50 14 L68 40 L50 88 L32 40 Z"/><path d="M32 40 L68 40 M41 40 L50 14 L59 40" fill="none" stroke="#FBEEDB" stroke-width="2"/>' }
+};
+function productDefaultSvg(key, size){
+  var d = PRODUCT_DEFAULTS[key];
+  if(!d) return '';
+  return '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="display:block;margin:0 auto;"><rect width="100" height="100" rx="18" fill="' + d.couleur + '" opacity="0.14"/><g fill="' + d.couleur + '">' + d.forme + '</g></svg>';
+}
+
+function ico(name, size){
+  size = size || 18;
+  return '<span class="ico" style="width:' + size + 'px;height:' + size + 'px;">' +
+    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+    (ICONS[name] || '') + '</svg></span>';
+}
+
+// ---- Vitrine Marketplace : vrais produits de démo (photos fournies) ----
+var DEMO_PRODUCTS = [
+  { nom: 'Cardigan homme rayé', ville: 'Yaoundé', prix: 5000, photo: './cardigan.jpg' },
+  { nom: 'Sac à main femme', ville: 'Douala', prix: 8000, photo: './sac.jpg' },
+  { nom: 'Baskets New Balance rose', ville: 'Bafoussam', prix: 15000, photo: './sneakers.jpg' },
+  { nom: 'Collier acier inoxydable', ville: 'Yaoundé', prix: 2000, photo: './collier.jpg' }
+];
+function demoShowcase(){
+  var cards = DEMO_PRODUCTS.map(function(p){
+    return '<div class="demo-card">' +
+      '<img src="' + p.photo + '" alt="' + p.nom + '">' +
+      '<div class="demo-body">' +
+        '<div class="demo-title">' + p.nom + '</div>' +
+        '<div class="demo-ville">' + p.ville + '</div>' +
+        '<div class="demo-prix">' + fcfa(p.prix) + '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  return '<div class="demo-grid">' + cards + '</div>';
+}
+function genCode(){ return 'CS-' + Math.floor(1000 + Math.random()*9000); }
+
+function setRole(r){
+  if(state.roleLocked && r === 'vendeur') return;
+  state.role = r;
+  document.getElementById('btn-role-vendeur').classList.toggle('active', r === 'vendeur');
+  document.getElementById('btn-role-client').classList.toggle('active', r === 'client');
+  render();
+}
+document.getElementById('btn-role-vendeur').onclick = function(){ setRole('vendeur'); };
+document.getElementById('btn-role-client').onclick = function(){ setRole('client'); };
+
+document.getElementById('tab-vendre').innerHTML = ico('chat', 21) + '<span>Vendre</span>';
+document.getElementById('tab-catalogue').innerHTML = ico('bag', 21) + '<span>Catalogue</span>';
+document.getElementById('tab-historique').innerHTML = ico('clipboard', 21) + '<span>Historique</span>';
+document.getElementById('tab-profil').innerHTML = ico('user', 21) + '<span>Profil</span>';
+document.querySelectorAll('#tab-bar button[data-mode]').forEach(function(btn){
+  btn.onclick = function(){ state.vendorMode = btn.getAttribute('data-mode'); render(); };
+});
+document.getElementById('tab-profil').onclick = openProfilModal;
+
+document.getElementById('btn-menu').onclick = function(){ toggleMenu(true); };
+document.getElementById('menu-overlay').onclick = function(){ toggleMenu(false); };
+document.getElementById('menu-profil').onclick = openProfilModal;
+document.getElementById('menu-parametres').onclick = openParametresModal;
+document.getElementById('menu-aide').onclick = openAideModal;
+document.getElementById('modal-overlay').onclick = closeModal;
+document.getElementById('modal-close').onclick = closeModal;
+
+// Le bandeau du haut se resserre et prend de l'ombre dès qu'on défile —
+// un repère visuel familier (comme WhatsApp, Instagram...).
+window.addEventListener('scroll', function(){
+  document.getElementById('topbar').classList.toggle('compact', window.scrollY > 8);
+}, { passive: true });
+
+// Glisser à gauche/droite pour parcourir Transaction directe / Catalogue /
+// Historique, comme un carrousel — uniquement tant qu'aucune commande
+// n'est en cours, pour ne jamais gêner la saisie d'un formulaire actif.
+(function(){
+  var startX = 0, startY = 0, tracking = false;
+  var screenEl = document.getElementById('screen');
+  screenEl.addEventListener('touchstart', function(e){
+    if(state.order || state.role !== 'vendeur') { tracking = false; return; }
+    tracking = true;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  screenEl.addEventListener('touchend', function(e){
+    if(!tracking) return;
+    tracking = false;
+    var dx = e.changedTouches[0].clientX - startX;
+    var dy = e.changedTouches[0].clientY - startY;
+    if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6){
+      swipeVendorScreen(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+})();
+
+function updateVault(){
+  var ring = document.getElementById('ring');
+  var label = document.getElementById('stage-label');
+  var sub = document.getElementById('stage-sub');
+  var steps = document.querySelectorAll('.step');
+  var o = state.order;
+
+  var stageIndex = -1;
+  var icon = '&#128274;';
+  var text = 'Aucune commande';
+  var subtext = 'Crée une commande pour commencer';
+  var color = '';
+
+  if(o){
+    if(o.statut === 'attente_paiement'){ stageIndex=0; icon='&#128273;'; text='Créée'; subtext='En attente du paiement du client'; }
+    else if(o.statut === 'confirmation_paiement'){ stageIndex=0; icon='&#128273;'; text='Confirmation en cours'; subtext='La cliente confirme sur Mobile Money'; }
+    else if(o.statut === 'gele'){ stageIndex=1; icon='&#128274;'; text='Gelée'; subtext='Argent en sécurité, en attente de dépôt'; }
+    else if(o.statut === 'remise_directe'){ stageIndex=2; icon='&#128274;'; text='Remise directe'; subtext='En attente de vérification par la cliente'; }
+    else if(o.statut === 'en_route'){ stageIndex=2; icon='&#128274;'; text='En route'; subtext='Colis en transit vers ' + o.arrivee; }
+    else if(o.statut === 'arrive'){
+      stageIndex=2; icon='&#128274;';
+      if(!o.agentConfirmed){ text='Arrivée'; subtext='En attente de confirmation de l\'agent'; }
+      else { text='Remise confirmée'; subtext='En attente de vérification par la cliente'; }
+    }
+    else if(o.statut === 'libere'){ stageIndex=3; icon='&#128275;'; text='Libérée'; subtext='Paiement envoyé à la vendeuse'; color='ok'; }
+    else if(o.statut === 'rembourse'){ stageIndex=3; icon='&#10060;'; text='Remboursée'; subtext='Colis refusé, client remboursé'; color='bad'; }
+    else if(o.statut === 'expire_vendeur'){ stageIndex=3; icon='&#9203;'; text='Non récupéré'; subtext='Délai dépassé, fonds reversés à la vendeuse'; color='bad'; }
+    else if(o.statut === 'expire_client'){ stageIndex=3; icon='&#9203;'; text='Colis non envoyé'; subtext='Délai dépassé, fonds remboursés à la cliente'; color='bad'; }
+    else if(o.statut === 'annule'){ stageIndex=3; icon='&#10060;'; text='Annulée'; subtext='Commande annulée'; color='bad'; }
+  }
+
+  ring.innerHTML = icon;
+  ring.style.borderColor = color === 'bad' ? 'var(--danger)' : (color === 'ok' ? 'var(--success)' : 'var(--primary)');
+  ring.style.color = color === 'bad' ? 'var(--danger)' : (color === 'ok' ? 'var(--success)' : 'var(--primary)');
+  label.textContent = text;
+  sub.textContent = subtext;
+
+  steps.forEach(function(s){
+    var i = parseInt(s.getAttribute('data-i'));
+    s.className = 'step';
+    if(i <= stageIndex){
+      if(i === 3 && color === 'bad') s.classList.add('final-bad');
+      else if(i === 3 && color === 'ok') s.classList.add('final-ok');
+      else s.classList.add('done');
+    }
+  });
+
+  var balanceBtn = document.getElementById('btn-view-balance');
+  if(o && fundsFrozen(o.statut)){
+    balanceBtn.style.display = 'block';
+    balanceBtn.onclick = showBalance;
+  } else {
+    balanceBtn.style.display = 'none';
+  }
+
+  var cancelBtn = document.getElementById('btn-cancel-any');
+  var terminalStatuses = ['libere', 'rembourse', 'expire_vendeur', 'expire_client', 'annule'];
+  var paidStatuses = ['gele', 'remise_directe', 'en_route', 'arrive'];
+
+  var shortcutBtn = document.getElementById('btn-shortcut-done');
+  if(o && state.role === 'vendeur' && !state.showBalance && paidStatuses.indexOf(o.statut) !== -1 && !isServerOrder(o)){
+    shortcutBtn.style.display = 'block';
+    shortcutBtn.onclick = function(){
+      if(window.confirm('Confirmer que la cliente a bien reçu son colis et validé sur son téléphone ? La transaction va être marquée comme terminée.')){
+        markVendeurConfirme(true);
+      }
+    };
+  } else {
+    shortcutBtn.style.display = 'none';
+  }
+
+  var canCancel = isServerOrder(o) ? ['attente_paiement','confirmation_paiement','gele'].indexOf(o.statut) !== -1 : (o && terminalStatuses.indexOf(o.statut) === -1);
+  if(o && state.role === 'vendeur' && !state.showBalance && canCancel){
+    cancelBtn.style.display = 'block';
+    cancelBtn.onclick = function(){
+      if(isServerOrder(state.order)){
+        if(window.confirm('Annuler cette commande ? Si la cliente a déjà payé, elle sera remboursée.')){ state.order.statut = 'annule'; render(); }
+        return;
+      }
+      if(window.confirm('Annuler cette commande ? Cette action est irréversible dans cette démo.')){
+        state.order = null;
+        try{ localStorage.removeItem('cs_vendor_active_id'); } catch(e){}
+        render();
+      }
+    };
+  } else {
+    cancelBtn.style.display = 'none';
+  }
+}
+
+function fundsFrozen(statut){
+  return statut === 'gele' || statut === 'en_route' || statut === 'arrive' || statut === 'remise_directe';
+}
+
+function showBalance(){
+  state.showBalance = true;
+  render();
+}
+
+function hideBalance(){
+  state.showBalance = false;
+  render();
+}
+
+function screen(html){
+  var el = document.getElementById('screen');
+  el.innerHTML = html;
+  el.classList.remove('screen');
+  void el.offsetWidth; // force le navigateur à "oublier" l'animation précédente
+  el.classList.add('screen');
+  animateCountUps(el);
+}
+
+// Fait défiler les montants en FCFA à l'affichage, au lieu de les figer.
+function animateCountUps(container){
+  container.querySelectorAll('[data-count]').forEach(function(node){
+    var target = parseInt(node.getAttribute('data-count'), 10);
+    if(isNaN(target)){ return; }
+    var duration = 650;
+    var start = null;
+    function step(ts){
+      if(!start) start = ts;
+      var progress = Math.min(1, (ts - start) / duration);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      node.textContent = fcfa(Math.round(target * eased));
+      if(progress < 1) requestAnimationFrame(step);
+      else node.textContent = fcfa(target);
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+function render(){
+  if(state.order) checkDeadlineExpired(state.order);
+  updateVault();
+  persistOrder();
+  if(state.pendingLink){ renderPendingLink(); updateTabBar(); return; }
+  if(state.showBalance && state.order && fundsFrozen(state.order.statut)){
+    renderBalance();
+    return;
+  }
+  if(state.role === 'vendeur') renderVendeur();
+  else renderClient();
+  updateTabBar();
+}
+
+// La barre du bas ne sert que tant qu'aucune commande n'est en cours
+// chez la vendeuse — une fois une commande ouverte, on la masque pour
+// ne pas gêner le suivi de cette commande précise.
+function updateTabBar(){
+  var show = state.role === 'vendeur' && !state.order && !state.pendingLink;
+  document.getElementById('tab-bar').classList.toggle('visible', show);
+  document.body.classList.toggle('has-tabbar', show);
+  if(!show) return;
+  var current = state.vendorMode || '';
+  document.querySelectorAll('#tab-bar button[data-mode]').forEach(function(btn){
+    btn.classList.toggle('active', btn.getAttribute('data-mode') === current);
+  });
+}
+
+function renderBalance(){
+  var o = state.order;
+  var roleText = state.role === 'vendeur'
+    ? 'Cet argent existe bel et bien et t\'est réservé. Il ne te sera versé (' + fcfa(o.prix - o.commission) + ' net, après commission ColisSûr) qu\'une fois que la cliente aura confirmé avoir reçu son colis en bon état.'
+    : 'Cet argent que tu as payé est bloqué en sécurité. Il ne sera versé à la vendeuse que si toi, tu confirmes avoir reçu ton colis conforme. Tant que tu ne confirmes pas, personne — même pas ColisSûr — ne peut le toucher.';
+  screen(
+    '<span class="badge wait">Compte séquestre</span>' +
+    '<h2>Fonds en séquestre</h2>' +
+    '<div class="balance-card">' +
+      '<div class="label">Montant bloqué pour cette commande</div>' +
+      '<div class="amount"><span class="count-up" data-count="' + o.total + '">0 FCFA</span></div>' +
+      '<div class="label">&#128274; Gelé — non retirable</div>' +
+    '</div>' +
+    '<p class="lead">' + roleText + '</p>' +
+    orderCard(o) +
+    '<button class="btn-withdraw-disabled" disabled>&#128274; Retirer les fonds (indisponible)</button>' +
+    '<p class="muted-small" style="margin-top:8px;">Personne n\'a de bouton "transférer où je veux" sur ce compte — l\'argent ne bouge qu\'automatiquement, selon le statut de la commande.</p>' +
+    '<div class="card" style="margin-top:14px;">' +
+      '<div class="line" style="display:block;"><span style="font-weight:600;">&#8505;&#65039; Comment ça marche en vrai (une fois connecté à MTN/Orange)</span></div>' +
+      '<p class="muted-small" style="margin-top:6px;">Il n\'y a pas un compte séparé par commande. Toutes les clientes envoient vers le <b>même compte marchand ColisSûr</b> — la distinction se fait grâce à la <b>référence unique</b> de chaque commande :</p>' +
+      '<div class="line"><span>Référence de cette transaction</span><span class="code">' + o.id + '</span></div>' +
+      '<p class="muted-small" style="margin-top:6px;">Une base de données sécurisée garde la trace de qui possède quoi, comme des colis étiquetés dans un même camion. Le transfert final vers la vendeuse se fait automatiquement via cette référence, jamais manuellement.</p>' +
+    '</div>' +
+    '<button class="secondary" id="btn-back-balance" style="margin-top:12px;">&larr; Retour</button>'
+  );
+  document.getElementById('btn-back-balance').onclick = hideBalance;
+}
+
+// Les 4 "pages" que l'on peut parcourir au doigt, dans l'ordre, quand
+// aucune commande n'est en cours : le choix, puis les 3 destinations.
+var VENDOR_SWIPE_PAGES = [null, 'ecommerce', 'marketplace', 'history'];
+function vendorSwipeIndex(){
+  var i = VENDOR_SWIPE_PAGES.indexOf(state.vendorMode || null);
+  return i === -1 ? 0 : i;
+}
+function swipeVendorScreen(dir){
+  if(state.order || state.role !== 'vendeur') return;
+  var next = vendorSwipeIndex() + dir;
+  if(next < 0 || next >= VENDOR_SWIPE_PAGES.length) return;
+  state.vendorMode = VENDOR_SWIPE_PAGES[next];
+  render();
+}
+function swipeDots(){
+  var i = vendorSwipeIndex();
+  var dots = VENDOR_SWIPE_PAGES.map(function(_, idx){
+    return '<span style="width:' + (idx === i ? '18px' : '6px') + ';height:6px;border-radius:3px;background:' + (idx === i ? 'var(--accent)' : 'var(--border)') + ';display:inline-block;transition:width .25s var(--ease), background .25s var(--ease);"></span>';
+  }).join('');
+  return '<div style="display:flex;gap:5px;justify-content:center;margin:4px 0 14px;">' + dots + '</div>';
+}
+
+// ---- Création de compte vendeur (une seule fois, au premier lancement) ----
+function renderVendorAccountSetup(){
+  screen(
+    illustration(SVG_BOX) +
+    '<h2>Bienvenue sur ColisSûr</h2>' +
+    '<p class="lead">Crée ton compte vendeur pour commencer — ça ne prend que 10 secondes, et ça se remplit automatiquement partout ensuite.</p>' +
+    '<label for="f-account-boutique">Nom de ta boutique</label>' +
+    '<input id="f-account-boutique" placeholder="Ex. Chez Aïcha Mode" value="' + cleanText((getVendorProfile() || {}).boutique || '') + '">' +
+    '<label for="f-account-tel">Ton numéro WhatsApp</label>' +
+    '<input id="f-account-tel" placeholder="237 6XX XXX XXX" value="' + cleanText((getVendorProfile() || {}).tel || '') + '">' +
+    '<div class="err" id="f-account-err">Remplis les deux champs pour continuer.</div>' +
+    '<button class="primary" id="btn-account-create">Créer mon compte</button>'
+  );
+  document.getElementById('btn-account-create').onclick = function(){
+    var boutique = document.getElementById('f-account-boutique').value.trim();
+    var tel = document.getElementById('f-account-tel').value.trim();
+    var err = document.getElementById('f-account-err');
+    if(!boutique || !tel){
+      err.style.display = 'block';
+      return;
+    }
+    err.style.display = 'none';
+    if(apiOn()){
+      var btnA = document.getElementById('btn-account-create');
+      btnA.disabled = true; btnA.textContent = 'Création du compte…';
+      apiFetch('POST', '/api/vendors', { boutique: boutique, tel: tel }, 'none', null, 60000).then(function(d){
+        saveVendorProfile({ boutique: d.boutique, tel: d.tel, vendorId: d.vendorId, vendorSecret: d.vendorSecret });
+        var oldCat = getCatalog();
+        if(oldCat){ oldCat.vendeurTel = d.tel; saveCatalog(oldCat); }
+        render();
+      }).catch(function(e){
+        btnA.disabled = false; btnA.textContent = 'Créer mon compte';
+        err.textContent = e.message; err.style.display = 'block';
+      });
+      return;
+    }
+    saveVendorProfile({ boutique: boutique, tel: tel.replace(/[^0-9]/g, '') });
+    render();
+  };
+}
+
+function renderVendeur(){
+  var o = state.order;
+  if(o && o.statut === 'annule'){ renderAnnule(o, 'vendeur'); return; }
+
+  if(!o){
+    var mode = state.vendorMode || null;
+    if(apiOn() && !hasVendorCreds()){ renderVendorAccountSetup(); return; }
+
+    if(mode === null){
+      var profile = getVendorProfile();
+      if(!profile || !profile.boutique || !profile.tel){
+        renderVendorAccountSetup();
+        return;
+      }
+      screen(
+        illustration(SVG_BOX) +
+        '<h2>Que veux-tu faire ?</h2>' +
+        '<p class="lead">' + (profile && profile.boutique ? 'Bonjour ' + profile.boutique + ' !' : 'Choisis comment tu veux vendre aujourd\'hui.') + '</p>' +
+        '<button class="primary" id="mode-ecommerce" style="text-align:left;line-height:1.4;display:flex;gap:10px;align-items:flex-start;">' + ico('chat', 20) + '<span>Transaction directe<br><span style="font-weight:400;font-size:12px;opacity:0.9;">Créer une commande pour une cliente précise</span></span></button>' +
+        '<button class="primary" id="mode-marketplace" style="text-align:left;line-height:1.4;margin-top:10px;background:#0A4F3A;display:flex;gap:10px;align-items:flex-start;">' + ico('bag', 20) + '<span>Mon catalogue (Marketplace)<br><span style="font-weight:400;font-size:12px;opacity:0.9;">Publier tes produits, que les clientes découvrent</span></span></button>' +
+        '<button class="secondary" id="mode-history" style="margin-top:10px;display:flex;gap:10px;align-items:center;justify-content:center;">' + ico('clipboard', 18) + '<span>Historique de mes commandes</span></button>' +
+        '<p class="muted-small" style="text-align:center;margin-top:16px;">&#8592; Glisse pour parcourir &#8594;</p>' +
+        swipeDots()
+      );
+      document.getElementById('mode-ecommerce').onclick = function(){ state.vendorMode = 'ecommerce'; render(); };
+      document.getElementById('mode-marketplace').onclick = function(){ state.vendorMode = 'marketplace'; render(); };
+      document.getElementById('mode-history').onclick = function(){ state.vendorMode = 'history'; render(); };
+      return;
+    }
+
+    if(mode === 'history'){
+      renderVendorHistory();
+      return;
+    }
+
+    if(mode === 'marketplace'){
+      renderCatalogManager();
+      return;
+    }
+
+    // mode === 'ecommerce' : formulaire habituel, inchangé
+    var t = state.draft.type || 'inter_ville';
+    var villeFields;
+    if(t === 'meme_ville'){
+      villeFields =
+        '<label for="f-ville">Ville (vendeuse et cliente)</label>' +
+        '<input id="f-ville" placeholder="Yaoundé" value="' + (state.draft.ville || '') + '">';
+    } else {
+      villeFields =
+        '<div class="row2">' +
+          '<div><label for="f-depart">Ville de départ</label><input id="f-depart" placeholder="Douala" value="' + (state.draft.depart || '') + '"></div>' +
+          '<div><label for="f-arrivee">Ville d\'arrivée</label><input id="f-arrivee" placeholder="Yaoundé" value="' + (state.draft.arrivee || '') + '"></div>' +
+        '</div>';
+    }
+    screen(
+      '<button class="secondary" id="btn-back-mode" style="margin-bottom:10px;">&larr; Retour</button>' +
+      swipeDots() +
+      illustration(SVG_BOX) +
+      '<h2>Nouvelle commande</h2>' +
+      '<p class="lead">Décris le colis à envoyer. Un lien de paiement sécurisé sera généré pour ta cliente.</p>' +
+      '<label>Type de transaction</label>' +
+      '<div class="type-select">' +
+        '<div class="type-btn' + (t === 'meme_ville' ? ' selected' : '') + '" id="type-meme-ville"><span class="type-icon">&#127968;</span><span class="type-label">Même ville</span></div>' +
+        '<div class="type-btn' + (t === 'inter_ville' ? ' selected' : '') + '" id="type-inter-ville"><span class="type-icon">&#128666;</span><span class="type-label">Entre villes</span></div>' +
+        '<div class="type-btn' + (t === 'international' ? ' selected' : '') + '" id="type-international"><span class="type-icon">&#9992;</span><span class="type-label">Entre pays</span></div>' +
+      '</div>' +
+      (t === 'meme_ville' ? '<p class="type-note">Vendeuse et cliente sont dans la même ville : remise en main propre, pas besoin de point relais ni d\'agent — juste une confirmation de la cliente.</p>' : '') +
+      (t === 'international' ? '<p class="type-note">Le commerce entre pays n\'est pas encore pris en charge par ColisSûr — l\'appli se concentre pour l\'instant sur le commerce interurbain au Cameroun.</p>' : '') +
+      '<label for="f-produit">Produit</label>' +
+      '<input id="f-produit" placeholder="Ex. 2 paquets de mèches" value="' + (state.draft.produit || '') + '">' +
+      '<label for="f-vendeur-tel">Ton numéro WhatsApp (pour être prévenue quand la cliente paie)</label>' +
+      '<input id="f-vendeur-tel" placeholder="237 6XX XXX XXX" value="' + (state.draft.vendeurTel || (getVendorProfile() || {}).tel || '') + '">' +
+      '<div class="row2">' +
+        '<div><label for="f-prix">Prix du produit (FCFA)</label><input id="f-prix" type="number" min="1" placeholder="20000" value="' + (state.draft.prix || '') + '"></div>' +
+        '<div><label for="f-frais">' + (t === 'meme_ville' ? 'Frais de livraison (FCFA)' : 'Frais d\'expédition (FCFA)') + '</label><input id="f-frais" type="number" min="0" placeholder="2000" value="' + (state.draft.frais || '') + '"></div>' +
+      '</div>' +
+      villeFields +
+      '<label style="margin-top:10px;">Photo du produit (optionnel)</label>' +
+      '<div id="product-photo-preview">' + (state.draft.photoProduit ? '<img src="' + state.draft.photoProduit + '" style="width:100%;border-radius:12px;margin:8px 0;" alt="Photo du produit"><button type="button" class="secondary" id="btn-remove-photo" style="margin-bottom:10px;">Retirer la photo</button>' : '') + '</div>' +
+      '<label for="f-photo" class="secondary" style="display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;">' + ico('camera', 18) + '<span>Prendre ou choisir une photo</span></label>' +
+      '<input type="file" id="f-photo" accept="image/*" style="display:none;">' +
+      '<p class="muted-small" style="margin-top:4px;">Elle reste sur ton téléphone — pense à l\'envoyer en pièce jointe dans le même message WhatsApp que le lien.</p>' +
+      '<div class="err" id="f-err">Remplis tous les champs pour continuer (le prix et les frais doivent être remplis, même 0 pour les frais).</div>' +
+      '<button class="primary" id="btn-create"' + (t === 'international' ? ' disabled style="opacity:0.5;"' : '') + '>Générer le lien de paiement</button>'
+    );
+    document.getElementById('btn-back-mode').onclick = function(){ state.vendorMode = null; render(); };
+    document.getElementById('f-photo').onchange = handleProductPhotoCapture;
+    if(state.draft.photoProduit){
+      document.getElementById('btn-remove-photo').onclick = function(){
+        state.draft.photoProduit = null;
+        document.getElementById('product-photo-preview').innerHTML = '';
+      };
+    }
+    document.getElementById('type-meme-ville').onclick = function(){ selectType('meme_ville'); };
+    document.getElementById('type-inter-ville').onclick = function(){ selectType('inter_ville'); };
+    document.getElementById('type-international').onclick = function(){ selectType('international'); };
+    if(t !== 'international') document.getElementById('btn-create').onclick = createOrder;
+    return;
+  }
+
+  if(o.statut === 'attente_paiement'){
+    screen(
+      '<span class="badge wait">En attente de paiement</span>' +
+      '<h2>Commande créée</h2>' +
+      '<p class="lead">Envoie ce lien à ta cliente sur WhatsApp. En l\'ouvrant, elle arrive directement dans l\'appli, sur l\'écran de paiement de cette commande. L\'argent sera gelé dès qu\'elle paie.</p>' +
+      orderCard(o) +
+      '<p class="muted-small" style="margin-top:-6px;margin-bottom:12px;">La commission ColisSûr est partagée : ' + fcfa(o.commission) + ' prélevés sur ta part (tu recevras ' + fcfa(o.prix - o.commission) + ' net), et ' + fcfa(o.commissionClient || 0) + ' ajoutés au total payé par la cliente, soit ' + fcfa(o.total) + ' au total.</p>' +
+      '<button class="primary" id="btn-whatsapp" style="background:#25D366;">&#128241; Envoyer sur WhatsApp</button>' +
+      (isServerOrder(o)
+        ? '<p class="muted-small" style="margin:6px 0 10px;">Le paiement s\'affichera ici tout seul dès que la cliente aura payé.</p>'
+        : '<button class="primary" id="btn-paiement-recu" style="background:var(--success);margin-top:8px;">&#9989; La cliente m\'a confirmé son paiement</button>' +
+          '<p class="muted-small" style="margin-top:-4px;margin-bottom:10px;">Appuie ici dès que tu vois sa confirmation sur WhatsApp, pour débloquer l\'étape suivante.</p>') +
+      '<button class="secondary" id="btn-cancel">Annuler la commande</button>'
+    );
+    document.getElementById('btn-whatsapp').onclick = function(){ shareOnWhatsApp(o); };
+    var brecu = document.getElementById('btn-paiement-recu');
+    if(brecu) brecu.onclick = function(){ markPaiementRecu(); };
+    bindCancel();
+    return;
+  }
+
+  if(o.statut === 'gele' && o.typeTransaction === 'meme_ville'){
+    screen(
+      illustration(SVG_VAULT, true) +
+      '<span class="badge ok">Payée — argent gelé &#128274;</span>' +
+      '<h2>Prête pour la remise en main propre</h2>' +
+      '<p class="lead">La cliente a payé, les fonds sont bloqués en sécurité. Vendeuse et cliente sont toutes les deux à ' + o.depart + ' : rendez-vous directement avec elle, pas besoin de point relais ni d\'agent.</p>' +
+      orderCard(o) +
+      '<button class="primary" id="btn-deposit">Colis remis en main propre à la cliente</button>'
+    );
+    document.getElementById('btn-deposit').onclick = remiseDirecte;
+    return;
+  }
+
+  if(o.statut === 'gele'){
+    screen(
+      illustration(SVG_VAULT, true) +
+      '<span class="badge ok">Payée — argent gelé &#128274;</span>' +
+      '<h2>Prête à déposer le colis</h2>' +
+      '<p class="lead">La cliente a payé, les fonds sont bloqués en sécurité. Dépose le colis au point relais pour continuer.</p>' +
+      orderCard(o) +
+      '<label for="f-relais">Point relais de dépôt</label>' +
+      '<input id="f-relais" placeholder="Ex. Agence Finexs, Akwa">' +
+      '<div class="err" id="f-relais-err">Indique le point relais utilisé.</div>' +
+      '<button class="primary" id="btn-deposit">Confirmer le dépôt du colis</button>'
+    );
+    document.getElementById('btn-deposit').onclick = depositPackage;
+    return;
+  }
+
+  if(o.statut === 'remise_directe'){
+    screen(
+      illustration(SVG_HANDOFF, true) +
+      '<span class="badge wait">Colis remis, en attente</span>' +
+      '<h2>En attente de confirmation de la cliente</h2>' +
+      '<p class="lead">Tu as remis le colis en main propre. La cliente a reçu un lien WhatsApp pour vérifier et confirmer que tout est conforme — c\'est cette confirmation qui débloque ton paiement.</p>' +
+      orderCard(o) +
+      (o.clientTel ? '<p class="muted-small" style="margin-top:8px;">&#9989; Message WhatsApp envoyé automatiquement à la cliente.</p><button class="primary" id="btn-notify-remise" style="background:#25D366;margin-top:6px;">&#128241; Renvoyer le message à la cliente</button>' : '') +
+      '<p class="muted-small" style="margin-top:8px;">Pour la démo, le code client est : <b>' + o.clientCode + '</b></p>'
+    );
+    if(o.clientTel){
+      document.getElementById('btn-notify-remise').onclick = function(){ notifyClientRemiseDirecte(o); };
+    }
+    return;
+  }
+
+  if(o.statut === 'en_route'){
+    screen(
+      '<span class="badge wait">Colis en route</span>' +
+      '<h2>Le colis a quitté ' + o.pointRelais + '</h2>' +
+      illustration(SVG_BOX, true) +
+      '<p class="lead">Le colis est en transit vers ' + o.arrivee + '. Dès qu\'il sera arrivé au point relais de destination, l\'agent devra le signaler côté « Client &amp; agent » pour lancer la double confirmation.</p>' +
+      orderCard(o) +
+      (o.clientTel ? '<p class="muted-small" style="margin-top:8px;">&#9989; Message WhatsApp envoyé automatiquement à la cliente.</p><button class="primary" id="btn-notify-client-route" style="background:#25D366;margin-top:6px;">&#128241; Renvoyer le message à la cliente</button>' : '')
+    );
+    if(o.clientTel){
+      document.getElementById('btn-notify-client-route').onclick = function(){ notifyClientEnRoute(o); };
+    }
+    return;
+  }
+
+  if(o.statut === 'arrive'){
+    screen(
+      '<span class="badge wait">Colis arrivé au point relais</span>' +
+      '<h2>En attente de vérification</h2>' +
+      illustration(SVG_BOX, true) +
+      '<p class="lead">Le colis est arrivé chez le point relais de ' + o.arrivee + '. Deux confirmations sont nécessaires côté « Client &amp; agent » avant que les fonds ne soient libérés : d\'abord l\'agent du point relais confirme la remise, puis la cliente vérifie et confirme.</p>' +
+      orderCard(o) +
+      '<div class="center"><div class="qr"></div><div class="muted-small">QR code du colis : ' + o.qr + '</div></div>' +
+      '<div class="card" style="margin-top:12px;">' +
+        '<div class="line"><span>Code agent (point relais)</span><span class="code">' + o.agentCode + '</span></div>' +
+        '<div class="line"><span>Code client (cliente)</span><span class="code">' + o.clientCode + '</span></div>' +
+      '</div>' +
+      '<p class="muted-small" style="margin-top:8px;margin-bottom:14px;">Ces codes sont envoyés séparément à l\'agent et à la cliente (ex. par SMS) pour que chacun confirme de son côté.</p>' +
+      (isServerOrder(o)
+        ? '<p class="muted-small" style="margin-top:8px;">En attente de la confirmation de la cliente — tu seras prévenue ici automatiquement. Seule la cliente peut libérer l\'argent.</p>'
+        : '<button class="primary" id="btn-confirm-libere" style="background:var(--success);">&#9989; La cliente a confirmé — colis conforme</button>' +
+          '<button class="primary" id="btn-confirm-rembourse" style="background:var(--danger);margin-top:8px;">&#10060; La cliente a signalé un refus</button>' +
+          '<p class="muted-small" style="margin-top:8px;">Appuie ici dès que tu vois sa confirmation sur WhatsApp.</p>')
+    );
+    var bl = document.getElementById('btn-confirm-libere'), br = document.getElementById('btn-confirm-rembourse');
+    if(bl) bl.onclick = function(){ markVendeurConfirme(true); };
+    if(br) br.onclick = function(){ markVendeurConfirme(false); };
+    return;
+  }
+
+
+  if(o.statut === 'libere'){
+    var net = o.prix - o.commission;
+    screen(
+      illustration(SVG_HANDOFF) +
+      '<span class="badge ok stamp-pop">Paiement libéré</span>' +
+      '<h2>Tu as reçu ' + fcfa(net) + '</h2>' +
+      '<p class="lead">La cliente a confirmé la conformité du colis. Voici le détail' + (o.operateur === 'orange' ? ' (via Orange Money)' : o.operateur === 'mtn' ? ' (via MTN MoMo)' : '') + ' :</p>' +
+      '<div class="card">' +
+        '<div class="line"><span>Prix du produit</span><span>' + fcfa(o.prix) + '</span></div>' +
+        '<div class="line"><span>Frais d\'expédition (versés au point relais)</span><span>' + fcfa(o.frais) + '</span></div>' +
+        '<div class="line"><span>Commission ColisSûr (' + Math.round(commissionRates(o.typeTransaction).vendeur*100) + '%, prélevée sur ta part)</span><span>-' + fcfa(o.commission) + '</span></div>' +
+        '<div class="line"><span><b>Tu reçois par Mobile Money</b></span><span><b>' + fcfa(net) + '</b></span></div>' +
+      '</div>' +
+      (o.photoColis ? '<p class="muted-small" style="margin-top:10px;">Photo prise par la cliente à l\'ouverture :</p><img src="' + o.photoColis + '" style="width:100%;border-radius:12px;margin-bottom:10px;" alt="Photo du colis">' : '') +
+      '<button class="primary" id="btn-new">Créer une nouvelle commande</button>'
+    );
+    document.getElementById('btn-new').onclick = newOrder;
+    return;
+  }
+
+  if(o.statut === 'rembourse'){
+    var remboursement = Math.max(0, o.total - o.frais);
+    screen(
+      '<span class="badge bad">Colis refusé</span>' +
+      '<h2>La cliente a été remboursée</h2>' +
+      '<p class="lead">' + (o.typeTransaction === 'meme_ville' ? 'La cliente a signalé une non-conformité lors de la remise. ' : 'L\'agent du point relais a signalé une non-conformité. Le colis repart vers toi ; ') + 'les frais ' + (o.typeTransaction === 'meme_ville' ? 'de livraison' : 'd\'expédition (aller-retour)') + ' ne sont pas remboursés. Aucune commission n\'est prélevée sur une vente ratée.</p>' +
+      '<div class="card">' +
+        '<div class="line"><span>Prix du produit</span><span>' + fcfa(o.prix) + '</span></div>' +
+        '<div class="line"><span>Frais d\'expédition (aller-retour, non remboursés)</span><span>-' + fcfa(o.frais) + '</span></div>' +
+        '<div class="line"><span><b>Remboursé à la cliente</b></span><span><b>' + fcfa(remboursement) + '</b></span></div>' +
+      '</div>' +
+      '<p class="muted-small" style="margin-top:8px;">Tu ne reçois rien sur cette transaction.</p>' +
+      (o.photoColis ? '<p class="muted-small" style="margin-top:10px;">Photo prise par la cliente à l\'ouverture (preuve en cas de litige) :</p><img src="' + o.photoColis + '" style="width:100%;border-radius:12px;margin-bottom:10px;" alt="Photo du colis">' : '') +
+      '<button class="primary" id="btn-new">Créer une nouvelle commande</button>'
+    );
+    document.getElementById('btn-new').onclick = newOrder;
+    return;
+  }
+
+  if(o.statut === 'expire_vendeur'){
+    var netExpire = o.prix - o.commission;
+    screen(
+      '<span class="badge bad">&#9203; Délai de retrait dépassé</span>' +
+      '<h2>Tu as reçu ' + fcfa(netExpire) + '</h2>' +
+      '<p class="lead">La cliente n\'est pas venue récupérer son colis dans les 3 jours suivant son arrivée. Les fonds ont été automatiquement débloqués et reversés en ta faveur (comme pour une vente conforme).</p>' +
+      '<div class="card">' +
+        '<div class="line"><span>Prix du produit</span><span>' + fcfa(o.prix) + '</span></div>' +
+        '<div class="line"><span>Commission ColisSûr (prélevée sur ta part)</span><span>-' + fcfa(o.commission) + '</span></div>' +
+        '<div class="line"><span><b>Tu reçois par Mobile Money</b></span><span><b>' + fcfa(netExpire) + '</b></span></div>' +
+      '</div>' +
+      '<p class="muted-small" style="margin-top:8px;">Le colis reste disponible au point relais — contacte la cliente pour organiser une récupération tardive si besoin.</p>' +
+      '<button class="primary" id="btn-new">Créer une nouvelle commande</button>'
+    );
+    document.getElementById('btn-new').onclick = newOrder;
+    return;
+  }
+
+  if(o.statut === 'expire_client'){
+    screen(
+      '<span class="badge bad">&#9203; Délai de dépôt dépassé</span>' +
+      '<h2>La cliente a été remboursée</h2>' +
+      '<p class="lead">Plus de 24h se sont écoulées depuis le paiement sans que tu aies déposé le colis. Les fonds (' + fcfa(o.total) + ') ont été automatiquement rendus à la cliente. Tu ne reçois rien sur cette transaction.</p>' +
+      '<button class="primary" id="btn-new">Créer une nouvelle commande</button>'
+    );
+    document.getElementById('btn-new').onclick = newOrder;
+    return;
+  }
+}
+
+function orderCard(o){
+  return '<div class="card">' +
+    (o.photoProduit ? '<img src="' + o.photoProduit + '" style="width:100%;border-radius:12px;margin-bottom:10px;" alt="Photo du produit">' : '') +
+    '<div class="line"><span>Code commande</span><span class="code">' + o.id + '</span></div>' +
+    '<div class="line"><span>Produit</span><span>' + o.produit + '</span></div>' +
+    '<div class="line"><span>Trajet</span><span>' + o.depart + ' &rarr; ' + o.arrivee + '</span></div>' +
+    '<div class="line"><span>Prix du produit</span><span>' + fcfa(o.prix) + '</span></div>' +
+    '<div class="line"><span>Frais d\'expédition</span><span>' + fcfa(o.frais) + '</span></div>' +
+    (o.commissionClient ? '<div class="line"><span>Frais ColisSûr</span><span>' + fcfa(o.commissionClient) + '</span></div>' : '') +
+    '<div class="line"><span><b>Total à payer</b></span><span><b><span class="count-up" data-count="' + o.total + '">0 FCFA</span></b></span></div>' +
+  '</div>';
+}
+
+function selectType(type){
+  state.draft.type = type;
+  state.draft.produit = (document.getElementById('f-produit') || {}).value || state.draft.produit;
+  state.draft.prix = (document.getElementById('f-prix') || {}).value || state.draft.prix;
+  state.draft.frais = (document.getElementById('f-frais') || {}).value || state.draft.frais;
+  state.draft.vendeurTel = (document.getElementById('f-vendeur-tel') || {}).value || state.draft.vendeurTel;
+  var depart = document.getElementById('f-depart');
+  var arrivee = document.getElementById('f-arrivee');
+  var ville = document.getElementById('f-ville');
+  if(depart) state.draft.depart = depart.value;
+  if(arrivee) state.draft.arrivee = arrivee.value;
+  if(ville) state.draft.ville = ville.value;
+  render();
+}
+
+function createOrder(){
+  var t = state.draft.type || 'inter_ville';
+  var produit = document.getElementById('f-produit').value.trim();
+  var vendeurTel = document.getElementById('f-vendeur-tel').value.trim();
+  var prix = parseFloat(document.getElementById('f-prix').value);
+  var fraisRaw = document.getElementById('f-frais').value;
+  var frais = fraisRaw === '' ? NaN : parseFloat(fraisRaw);
+  var err = document.getElementById('f-err');
+  var depart, arrivee;
+
+  if(t === 'meme_ville'){
+    var ville = document.getElementById('f-ville').value.trim();
+    depart = ville;
+    arrivee = ville;
+    if(!produit || !vendeurTel || !prix || prix <= 0 || isNaN(frais) || frais < 0 || !ville){
+      err.style.display = 'block';
+      return;
+    }
+  } else {
+    depart = document.getElementById('f-depart').value.trim();
+    arrivee = document.getElementById('f-arrivee').value.trim();
+    if(!produit || !vendeurTel || !prix || prix <= 0 || isNaN(frais) || frais < 0 || !depart || !arrivee){
+      err.style.display = 'block';
+      return;
+    }
+  }
+  err.style.display = 'none';
+
+  if(apiOn()){
+    var btnC = document.getElementById('btn-create');
+    if(btnC){ btnC.disabled = true; btnC.textContent = 'Création…'; }
+    var photoP = state.draft.photoProduit ? apiFetch('POST', '/api/photos', { dataUrl: state.draft.photoProduit }, 'vendeur') : Promise.resolve(null);
+    photoP.then(function(ph){
+      return apiFetch('POST', '/api/orders', {
+        source: 'vendeur', typeTransaction: t, produit: produit, prix: Math.round(prix), frais: Math.round(frais),
+        depart: depart, arrivee: arrivee, photoProduitId: ph ? ph.photoId : undefined
+      }, 'vendeur', null, 60000);
+    }).then(function(d){
+      var created = orderFromServer(d.order, null);
+      created.clientKey = d.clientKey;
+      state.order = created;
+      addToVendorHistory(created.id);
+      state.draft = { type: 'inter_ville' };
+      persistOrder();
+      render();
+    }).catch(function(e){
+      if(btnC){ btnC.disabled = false; btnC.textContent = 'Générer le lien de paiement'; }
+      err.textContent = e.message; err.style.display = 'block';
+    });
+    return;
+  }
+  var ratesCreate = commissionRates(t);
+  state.order = {
+    id: genCode(),
+    typeTransaction: t,
+    produit: produit,
+    vendeurTel: vendeurTel.replace(/[^0-9]/g, ''),
+    clientTel: '',
+    prix: prix,
+    frais: frais,
+    commission: prix * ratesCreate.vendeur,
+    commissionClient: prix * ratesCreate.client,
+    total: prix + frais + (prix * ratesCreate.client),
+    depart: depart,
+    arrivee: arrivee,
+    statut: 'attente_paiement',
+    pointRelais: null,
+    qr: null,
+    agentCode: null,
+    clientCode: null,
+    agentConfirmed: false,
+    clientConfirmed: false,
+    operateur: null,
+    photoProduit: state.draft.photoProduit || null
+  };
+  saveVendorProfile({ tel: state.order.vendeurTel, boutique: (getVendorProfile() || {}).boutique || '' });
+  addToVendorHistory(state.order.id);
+  state.draft = { type: 'inter_ville' };
+  render();
+}
+
+// ---- Profil vendeuse ----
+function getVendorProfile(){
+  try{ return JSON.parse(localStorage.getItem('cs_vendor_profile') || 'null'); }
+  catch(e){ return null; }
+}
+function saveVendorProfile(p){
+  // On garde toujours les identifiants du compte serveur, même si on ne met à jour que le nom ou le numéro.
+  var cur = getVendorProfile() || {};
+  ['vendorId','vendorSecret'].forEach(function(k){ if(!p[k] && cur[k]) p[k] = cur[k]; });
+  try{ localStorage.setItem('cs_vendor_profile', JSON.stringify(p)); }
+  catch(e){}
+}
+
+// ---- Historique des commandes de la vendeuse ----
+function addToVendorHistory(id){
+  try{
+    var ids = JSON.parse(localStorage.getItem('cs_vendor_order_ids') || '[]');
+    if(ids.indexOf(id) === -1){
+      ids.unshift(id);
+      localStorage.setItem('cs_vendor_order_ids', JSON.stringify(ids));
+    }
+  } catch(e){}
+}
+function getVendorHistory(){
+  try{
+    var ids = JSON.parse(localStorage.getItem('cs_vendor_order_ids') || '[]');
+    return ids.map(function(id){
+      try{ return JSON.parse(localStorage.getItem('cs_order_' + id)); }
+      catch(e){ return null; }
+    }).filter(function(o){ return o; });
+  } catch(e){ return []; }
+}
+function resumeVendorOrder(id){
+  try{
+    var raw = localStorage.getItem('cs_order_' + id);
+    if(!raw) return;
+    state.order = JSON.parse(raw);
+    state.role = 'vendeur';
+    localStorage.setItem('cs_vendor_active_id', id);
+    render();
+  } catch(e){}
+}
+function removeFromVendorHistory(id, deleteOrderToo){
+  if(apiOn()){
+    try{
+      var hid = JSON.parse(localStorage.getItem('cs_vendor_hidden') || '[]');
+      if(hid.indexOf(id) === -1){ hid.push(id); localStorage.setItem('cs_vendor_hidden', JSON.stringify(hid)); }
+    } catch(e){}
+  }
+  try{
+    var ids = JSON.parse(localStorage.getItem('cs_vendor_order_ids') || '[]');
+    ids = ids.filter(function(x){ return x !== id; });
+    localStorage.setItem('cs_vendor_order_ids', JSON.stringify(ids));
+    if(deleteOrderToo){
+      localStorage.removeItem('cs_order_' + id);
+      var activeId = localStorage.getItem('cs_vendor_active_id');
+      if(activeId === id) localStorage.removeItem('cs_vendor_active_id');
+    }
+  } catch(e){}
+}
+
+function renderVendorHistory(q){
+  if(apiOn() && !q) pollVendorOrders(function(changed){ if(changed && state.vendorMode === 'history' && !state.order) renderVendorHistory(); });
+  q = (q || '').toLowerCase().trim();
+  var orders = getVendorHistory();
+  if(q){
+    orders = orders.filter(function(o){
+      return o.produit.toLowerCase().indexOf(q) !== -1 || o.id.toLowerCase().indexOf(q) !== -1;
+    });
+  }
+  var list = orders.length ? orders.map(function(o){
+    return '<div class="card" data-id="' + o.id + '">' +
+      '<div class="line" style="cursor:pointer;" data-open="' + o.id + '"><span>' + o.produit + '</span><span class="code">' + o.id + '</span></div>' +
+      '<div class="line" style="cursor:pointer;" data-open="' + o.id + '"><span>' + statutLabel(o.statut) + '</span><span>' + fcfa(o.total) + '</span></div>' +
+      (o.avisNote ? '<div class="line"><span>Avis de la cliente</span><span>' + '&#9733;'.repeat(o.avisNote) + '</span></div>' : '') +
+      '<button class="secondary" style="margin-top:8px;padding:6px 10px;font-size:12px;color:var(--danger);border-color:var(--danger);" data-delete="' + o.id + '">Retirer de l\'historique</button>' +
+    '</div>';
+  }).join('') : '<div class="empty">' + (q ? 'Aucune commande ne correspond à "' + q + '".' : 'Aucune commande créée pour le moment.') + '</div>';
+
+  screen(
+    '<button class="secondary" id="btn-back-mode" style="margin-bottom:10px;">&larr; Retour</button>' +
+    swipeDots() +
+    '<h2>Historique de mes commandes</h2>' +
+    '<p class="lead">Toutes les commandes que tu as créées, tous types confondus.</p>' +
+    '<div class="search-wrap">' + ico('search', 16) + '<input id="f-search-history" placeholder="Rechercher un produit ou un code..." value="' + q + '"></div>' +
+    list
+  );
+  document.getElementById('btn-back-mode').onclick = function(){ state.vendorMode = null; render(); };
+  var searchInput = document.getElementById('f-search-history');
+  searchInput.oninput = function(){ renderVendorHistory(searchInput.value); };
+  searchInput.focus(); searchInput.setSelectionRange(q.length, q.length);
+  document.querySelectorAll('#screen [data-open]').forEach(function(el){
+    el.onclick = function(){ resumeVendorOrder(el.getAttribute('data-open')); };
+  });
+  document.querySelectorAll('#screen [data-delete]').forEach(function(btn){
+    btn.onclick = function(e){
+      e.stopPropagation();
+      var id = btn.getAttribute('data-delete');
+      if(window.confirm('Retirer la commande ' + id + ' de ton historique ? Ça ne rembourse ni n\'annule rien, ça efface juste la trace sur ton téléphone.')){
+        removeFromVendorHistory(id, true);
+        render();
+      }
+    };
+  });
+}
+
+// ---- Catalogue / Marketplace ----
+function getCatalog(){
+  try{ return JSON.parse(localStorage.getItem('cs_catalog') || 'null'); }
+  catch(e){ return null; }
+}
+function saveCatalog(cat){
+  try{ localStorage.setItem('cs_catalog', JSON.stringify(cat)); }
+  catch(e){}
+  if(apiOn()) scheduleCatalogPush();
+}
+// Stats réelles de la vendeuse, à partir de son propre historique —
+// pas de triche possible : seules les commandes réellement "libérées"
+// (confirmées par une cliente) comptent.
+var BADGE_VERIFIE_SEUIL = 3;
+function getVendorStats(){
+  if(apiOn() && state.serverStats){
+    var ss = state.serverStats;
+    return { ventesReussies: ss.ventesReussies, avgNote: ss.avgNote, nbAvis: ss.nbAvis, verifiee: ss.verifiee };
+  }
+  var orders = getVendorHistory();
+  var ventesReussies = orders.filter(function(o){ return o.statut === 'libere'; }).length;
+  var notes = orders.filter(function(o){ return o.avisNote; }).map(function(o){ return o.avisNote; });
+  var avgNote = notes.length ? (notes.reduce(function(a,b){ return a+b; }, 0) / notes.length) : 0;
+  return { ventesReussies: ventesReussies, avgNote: avgNote, nbAvis: notes.length, verifiee: ventesReussies >= BADGE_VERIFIE_SEUIL };
+}
+
+function encodeCatalog(cat){
+  var stats = getVendorStats();
+  var payload = {
+    vt: cat.vendeurTel, d: cat.depart, t: cat.typeTransaction, b: cat.boutique,
+    vn: stats.ventesReussies, an: Math.round(stats.avgNote * 10), ac: stats.nbAvis,
+    items: cat.items.map(function(it){ return { i: it.id, n: it.nom, p: it.prix, f: it.frais, ic: it.icone || undefined }; })
+  };
+  return encodeURIComponent(toBase64Unicode(JSON.stringify(payload)));
+}
+function decodeCatalog(str){
+  try{
+    var payload = JSON.parse(fromBase64Unicode(decodeURIComponent(str)));
+    return {
+      vendeurTel: payload.vt || '', depart: payload.d || '', typeTransaction: payload.t || 'inter_ville',
+      boutique: payload.b || 'Boutique ColisSûr',
+      ventesReussies: payload.vn || 0, avgNote: (payload.an || 0) / 10, nbAvis: payload.ac || 0,
+      items: (payload.items || []).map(function(it){
+        return { id: it.i, nom: it.n, prix: it.p, frais: it.f, icone: it.ic || null };
+      })
+    };
+  } catch(e){ return null; }
+}
+function trustBadgeHtml(ventesReussies, avgNote, nbAvis){
+  var parts = [];
+  if(ventesReussies >= BADGE_VERIFIE_SEUIL){
+    parts.push('<span style="display:inline-flex;align-items:center;gap:4px;background:var(--success-light);color:var(--success);padding:4px 10px;border-radius:20px;font-size:11.5px;font-weight:600;">' +
+      '<span class="ico" style="width:13px;height:13px;"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg></span>Vendeuse vérifiée</span>');
+  }
+  if(ventesReussies > 0){
+    parts.push('<span class="muted-small">' + ventesReussies + ' vente(s) réussie(s)</span>');
+  }
+  if(nbAvis > 0){
+    parts.push('<span class="muted-small">' + avgNote.toFixed(1) + ' &#9733; (' + nbAvis + ' avis)</span>');
+  }
+  return parts.length ? '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 2px;">' + parts.join('') + '</div>' : '';
+}
+function buildCatalogLink(cat){
+  var base = window.location.href.split('?')[0].split('#')[0];
+  return base + '?cat=' + encodeCatalog(cat);
+}
+function shareCatalog(){
+  var cat = getCatalog();
+  if(!cat || !cat.items.length) return;
+  if(apiOn()){
+    var prof = getVendorProfile() || {};
+    if(!prof.vendorId){ window.alert('Crée d\'abord ton compte vendeur.'); return; }
+    var btnS = document.getElementById('btn-share-catalog');
+    if(btnS){ btnS.disabled = true; btnS.textContent = 'Mise en ligne de ta boutique…'; }
+    clearTimeout(catalogTimer);
+    pushCatalog().then(function(){
+      var base = window.location.href.split('?')[0].split('#')[0];
+      var texteApi = '🛍️ Découvre les produits de ' + (cat.boutique || 'ma boutique') + ' sur ColisSûr !\n' +
+        'Paiement sécurisé, argent bloqué jusqu\'à réception de ton colis.\n\n' +
+        'Vois la boutique ici : ' + base + '?c=' + prof.vendorId;
+      openExternalLink('https://wa.me/?text=' + encodeURIComponent(texteApi));
+      render();
+    }).catch(function(e){ window.alert(e.message); render(); });
+    return;
+  }
+  var lien = buildCatalogLink(cat);
+  var texte = '🛍️ Découvre les produits de ' + (cat.boutique || 'ma boutique') + ' sur ColisSûr !\n' +
+    'Paiement sécurisé, argent bloqué jusqu\'à réception de ton colis.\n\n' +
+    'Vois le catalogue ici : ' + lien;
+  openExternalLink('https://wa.me/?text=' + encodeURIComponent(texte));
+}
+function addCatalogItem(){
+  var nom = document.getElementById('f-item-nom').value.trim();
+  var prix = parseFloat(document.getElementById('f-item-prix').value);
+  var fraisRaw = document.getElementById('f-item-frais').value;
+  var frais = fraisRaw === '' ? NaN : parseFloat(fraisRaw);
+  var err = document.getElementById('f-item-err');
+  if(!nom || !prix || prix <= 0 || isNaN(frais) || frais < 0){
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+  var cat = getCatalog();
+  cat.items.push({
+    id: genCode(), nom: nom, prix: prix, frais: frais,
+    icone: state.itemDraftIcone || null,
+    photo: state.itemDraftPhoto || null
+  });
+  saveCatalog(cat);
+  state.itemDraftIcone = null;
+  state.itemDraftPhoto = null;
+  render();
+}
+function selectItemIcone(key){
+  state.itemDraftIcone = key;
+  state.itemDraftPhoto = null;
+  render();
+}
+function handleItemPhotoCapture(e){
+  var file = e.target.files[0];
+  if(!file) return;
+  compressForCatalogLink(file, function(dataUrl){
+    state.itemDraftPhoto = dataUrl;
+    state.itemDraftIcone = null;
+    render();
+  });
+}
+function removeCatalogItem(id){
+  var cat = getCatalog();
+  cat.items = cat.items.filter(function(it){ return it.id !== id; });
+  saveCatalog(cat);
+  render();
+}
+function createCatalog(){
+  var boutique = document.getElementById('f-cat-boutique').value.trim();
+  var vendeurTel = document.getElementById('f-cat-tel').value.trim();
+  var t = state.catalogDraft.type || 'inter_ville';
+  var err = document.getElementById('f-cat-err');
+  var depart;
+  if(t === 'meme_ville'){
+    depart = document.getElementById('f-cat-ville').value.trim();
+  } else {
+    depart = document.getElementById('f-cat-depart').value.trim();
+  }
+  if(!boutique || !vendeurTel || !depart){
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+  saveCatalog({
+    boutique: boutique, vendeurTel: vendeurTel.replace(/[^0-9]/g, ''),
+    depart: depart, typeTransaction: t, items: []
+  });
+  saveVendorProfile({ tel: vendeurTel.replace(/[^0-9]/g, ''), boutique: boutique });
+  render();
+}
+function selectCatalogType(type){
+  state.catalogDraft.type = type;
+  render();
+}
+function renderCatalogManager(q){
+  q = (q || '').toLowerCase().trim();
+  var cat = getCatalog();
+
+  if(!cat){
+    var profile = getVendorProfile() || {};
+    var t = state.catalogDraft.type || 'inter_ville';
+    screen(
+      '<button class="secondary" id="btn-back-mode" style="margin-bottom:10px;">&larr; Retour</button>' +
+      swipeDots() +
+      '<h2>Bienvenue sur le Marketplace</h2>' +
+      '<p class="lead">Quelques exemples de ce qui se vend déjà sur ColisSûr :</p>' +
+      demoShowcase() +
+      '<h2>Crée ton catalogue</h2>' +
+      '<p class="lead">Une fois créé, tu pourras ajouter tes propres produits (avec tes vraies photos) et partager le lien dans les groupes Facebook ou sur WhatsApp.</p>' +
+      '<label for="f-cat-boutique">Nom de ta boutique</label>' +
+      '<input id="f-cat-boutique" placeholder="Ex. Chez Aïcha Mode" value="' + (profile.boutique || '') + '">' +
+      '<label for="f-cat-tel">Ton numéro WhatsApp</label>' +
+      '<input id="f-cat-tel" placeholder="237 6XX XXX XXX" value="' + (profile.tel || '') + '">' +
+      '<label>Type de vente</label>' +
+      '<div class="type-select">' +
+        '<div class="type-btn' + (t === 'meme_ville' ? ' selected' : '') + '" id="cat-type-meme"><span class="type-icon">&#127968;</span><span class="type-label">Même ville</span></div>' +
+        '<div class="type-btn' + (t === 'inter_ville' ? ' selected' : '') + '" id="cat-type-inter"><span class="type-icon">&#128666;</span><span class="type-label">Entre villes</span></div>' +
+      '</div>' +
+      (t === 'meme_ville'
+        ? '<label for="f-cat-ville">Ta ville</label><input id="f-cat-ville" placeholder="Yaoundé">'
+        : '<label for="f-cat-depart">Ta ville de départ</label><input id="f-cat-depart" placeholder="Douala">') +
+      '<div class="err" id="f-cat-err">Remplis tous les champs pour continuer.</div>' +
+      '<button class="primary" id="btn-cat-create">Créer mon catalogue</button>'
+    );
+    document.getElementById('btn-back-mode').onclick = function(){ state.vendorMode = null; render(); };
+    document.getElementById('cat-type-meme').onclick = function(){ selectCatalogType('meme_ville'); };
+    document.getElementById('cat-type-inter').onclick = function(){ selectCatalogType('inter_ville'); };
+    document.getElementById('btn-cat-create').onclick = createCatalog;
+    return;
+  }
+
+  var visibleItems = q ? cat.items.filter(function(it){ return it.nom.toLowerCase().indexOf(q) !== -1; }) : cat.items;
+  var itemsHtml = visibleItems.length ? visibleItems.map(function(it){
+    var vignette = it.icone ? productDefaultSvg(it.icone, 44)
+      : (it.photo ? '<img src="' + it.photo + '" style="width:44px;height:44px;border-radius:10px;object-fit:cover;">' : '');
+    return '<div class="card">' +
+      '<div class="line" style="align-items:center;">' +
+        '<span style="display:flex;align-items:center;gap:10px;">' + vignette + '<span>' + it.nom + '</span></span>' +
+        '<span>' + fcfa(it.prix + it.frais) + '</span>' +
+      '</div>' +
+      '<div class="line"><span class="muted-small">Produit ' + fcfa(it.prix) + ' + frais ' + fcfa(it.frais) + '</span>' +
+      '<span><button class="secondary" style="padding:4px 10px;font-size:11px;" data-remove="' + it.id + '">Supprimer</button></span></div>' +
+    '</div>';
+  }).join('') : (q ? '<p class="muted-small">Aucun produit ne correspond à "' + q + '".</p>' : '<p class="muted-small">Aucun produit ajouté pour l\'instant.</p>');
+
+  var iconePicker = Object.keys(PRODUCT_DEFAULTS).map(function(key){
+    var selected = state.itemDraftIcone === key;
+    return '<button type="button" data-icone="' + key + '" style="background:none;border:2px solid ' + (selected ? 'var(--accent)' : 'transparent') + ';border-radius:12px;padding:2px;">' + productDefaultSvg(key, 40) + '</button>';
+  }).join('');
+
+  screen(
+    '<button class="secondary" id="btn-back-mode" style="margin-bottom:10px;">&larr; Retour</button>' +
+    swipeDots() +
+    '<h2>' + cat.boutique + '</h2>' +
+    '<p class="lead">' + cat.items.length + ' produit(s) au catalogue — ' + (cat.typeTransaction === 'meme_ville' ? cat.depart : 'depuis ' + cat.depart) + '</p>' +
+    (function(){ var s = getVendorStats(); return trustBadgeHtml(s.ventesReussies, s.avgNote, s.nbAvis); })() +
+    (cat.items.length > 4 ? '<div class="search-wrap">' + ico('search', 16) + '<input id="f-search-cat" placeholder="Rechercher un produit..." value="' + q + '"></div>' : '') +
+    itemsHtml +
+    '<h2 style="margin-top:18px;">Exemples qui se vendent bien</h2>' +
+    demoShowcase() +
+    '<label for="f-item-nom" style="margin-top:10px;">Ajouter un produit</label>' +
+    '<input id="f-item-nom" placeholder="Ex. Sac à main">' +
+    '<div class="row2">' +
+      '<div><label for="f-item-prix">Prix (FCFA)</label><input id="f-item-prix" type="number" min="1" placeholder="20000"></div>' +
+      '<div><label for="f-item-frais">Frais (FCFA)</label><input id="f-item-frais" type="number" min="0" placeholder="1000"></div>' +
+    '</div>' +
+    '<label style="margin-top:10px;">Image du produit</label>' +
+    '<p class="muted-small" style="margin-top:-4px;">Un dessin simple s\'affiche chez la cliente directement. Une vraie photo reste sur ton téléphone (à envoyer à part sur WhatsApp).</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px;">' + iconePicker + '</div>' +
+    (state.itemDraftPhoto
+      ? '<div style="margin-bottom:8px;"><img src="' + state.itemDraftPhoto + '" style="width:60px;height:60px;border-radius:10px;object-fit:cover;"> <span class="muted-small">Vraie photo choisie</span></div>'
+      : '') +
+    '<label for="f-item-photo" class="secondary" style="display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;margin-bottom:10px;">' + ico('camera', 16) + '<span>Ou prendre une vraie photo</span></label>' +
+    '<input type="file" id="f-item-photo" accept="image/*" style="display:none;">' +
+    '<div class="err" id="f-item-err">Remplis le nom, le prix et les frais.</div>' +
+    '<button class="secondary" id="btn-add-item">+ Ajouter au catalogue</button>' +
+    (cat.items.length ? '<button class="primary" id="btn-share-catalog" style="background:#25D366;margin-top:14px;">&#128241; Partager mon catalogue sur WhatsApp</button>' : '') +
+    '<p class="muted-small" style="margin-top:8px;">Poste aussi ce lien directement dans les groupes Facebook d\'achat-vente.</p>'
+  );
+  document.querySelectorAll('#screen [data-icone]').forEach(function(btn){
+    btn.onclick = function(){ selectItemIcone(btn.getAttribute('data-icone')); };
+  });
+  document.getElementById('f-item-photo').onchange = handleItemPhotoCapture;
+  document.getElementById('btn-back-mode').onclick = function(){ state.vendorMode = null; render(); };
+  document.getElementById('btn-add-item').onclick = addCatalogItem;
+  if(cat.items.length){
+    document.getElementById('btn-share-catalog').onclick = shareCatalog;
+  }
+  var catSearch = document.getElementById('f-search-cat');
+  if(catSearch){
+    catSearch.oninput = function(){ renderCatalogManager(catSearch.value); };
+    catSearch.focus(); catSearch.setSelectionRange(q.length, q.length);
+  }
+  document.querySelectorAll('#screen [data-remove]').forEach(function(btn){
+    btn.onclick = function(){ removeCatalogItem(btn.getAttribute('data-remove')); };
+  });
+}
+
+// ============================================================
+// POINTS D'ACCROCHE API DE PAIEMENT (CamPay ou équivalent)
+// ============================================================
+// IMPORTANT : ces deux fonctions ne font AUCUN vrai appel réseau.
+// Une clé API ne doit JAMAIS être mise dans du code qui tourne sur
+// le téléphone du client — n'importe qui peut l'extraire en ouvrant
+// le code source. Ces appels doivent partir de TON PROPRE SERVEUR,
+// qui lui seul connaît la clé secrète, jamais du téléphone.
+//
+// Le flux réel serait :
+// Téléphone → ton serveur (sans clé exposée) → API CamPay (avec la clé)
+//
+// Ci-dessous, la forme exacte des appels CamPay (vérifiée dans leur
+// documentation), à titre de modèle pour toi ou un développeur plus tard.
+
+function notifyEscrowCollecte(o){
+  if(apiOn()) return;
+  if(!BACKEND_URL){
+    console.log('[Simulation] Signal envoyé : encaisser ' + o.total + ' FCFA, référence ' + o.id);
+    return;
+  }
+  fetch(BACKEND_URL + '/api/collect', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      amount: o.total,
+      phone: o.clientTel,
+      description: 'ColisSur ' + o.produit,
+      reference: o.id
+    })
+  }).then(function(res){ return res.json(); })
+    .then(function(data){ console.log('Collecte CamPay :', data); })
+    .catch(function(err){ console.error('Erreur collecte CamPay :', err); });
+}
+
+function notifyEscrowLibere(o){
+  if(apiOn()) return;
+  var net = o.prix - o.commission;
+  if(!BACKEND_URL){
+    console.log('[Simulation] Signal envoyé : reverser ' + net + ' FCFA à ' + o.vendeurTel + ', référence ' + o.id);
+    return;
+  }
+  fetch(BACKEND_URL + '/api/release', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      amount: net,
+      phone: o.vendeurTel,
+      description: 'Paiement colis ' + o.produit,
+      reference: o.id
+    })
+  }).then(function(res){ return res.json(); })
+    .then(function(data){ console.log('Libération CamPay :', data); })
+    .catch(function(err){ console.error('Erreur libération CamPay :', err); });
+}
+
+function bindCancel(){
+  var b = document.getElementById('btn-cancel');
+  if(b) b.onclick = function(){
+    if(isServerOrder(state.order)){ state.order.statut = 'annule'; render(); return; }
+    state.order = null; render();
+  };
+}
+
+function depositPackage(){
+  var relais = document.getElementById('f-relais').value.trim();
+  var err = document.getElementById('f-relais-err');
+  if(!relais){
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+  state.order.pointRelais = relais;
+  state.order.statut = 'en_route';
+  if(state.order.clientTel){
+    notifyClientEnRoute(state.order);
+  }
+  render();
+}
+
+function remiseDirecte(){
+  state.order.clientCode = String(Math.floor(1000 + Math.random()*9000));
+  state.order.agentConfirmed = true;
+  state.order.statut = 'remise_directe';
+  if(state.order.clientTel){
+    notifyClientRemiseDirecte(state.order);
+  }
+  render();
+}
+
+function markArrived(){
+  state.order.qr = 'QR-' + Math.floor(100000 + Math.random()*900000);
+  state.order.agentCode = String(Math.floor(1000 + Math.random()*9000));
+  state.order.clientCode = String(Math.floor(1000 + Math.random()*9000));
+  state.order.statut = 'arrive';
+  state.order.deadline = Date.now() + (3 * 24 * 60 * 60 * 1000);
+  if(state.order.clientTel){
+    notifyClientArrive(state.order);
+  }
+  render();
+}
+
+function checkDeadlineExpired(o){
+  if(isServerOrder(o)) return false;
+  if(o.statut === 'arrive' && o.deadline && Date.now() > o.deadline && !o.clientConfirmed){
+    o.statut = 'expire_vendeur';
+    persistOrder();
+    return true;
+  }
+  if(o.statut === 'gele' && o.deadlineDepot && Date.now() > o.deadlineDepot){
+    o.statut = 'expire_client';
+    persistOrder();
+    return true;
+  }
+  return false;
+}
+
+function markPaiementRecu(){
+  if(!state.order.clientTel){
+    var tel = window.prompt('Numéro WhatsApp de la cliente (pour pouvoir la prévenir aux prochaines étapes) :', '');
+    if(tel && tel.trim()){
+      state.order.clientTel = tel.trim().replace(/[^0-9]/g, '');
+    }
+  }
+  state.order.statut = 'gele';
+  state.order.deadlineDepot = Date.now() + (1 * 24 * 60 * 60 * 1000);
+  notifyEscrowCollecte(state.order);
+  render();
+}
+
+function markVendeurConfirme(conforme){
+  state.order.statut = conforme ? 'libere' : 'rembourse';
+  if(conforme) notifyEscrowLibere(state.order);
+  render();
+}
+
+function newOrder(){
+  state.order = null;
+  state.draft = { type: 'inter_ville' };
+  try{ localStorage.removeItem('cs_vendor_active_id'); } catch(e){}
+  render();
+}
+
+function renderCatalogBrowse(){
+  var cat = state.catalogBrowse;
+  var itemsHtml = cat.items.length ? cat.items.map(function(it){
+    var visuel = it.photo ? '<img src="' + it.photo + '" loading="lazy" style="width:100%;border-radius:12px;display:block;" alt="' + it.nom + '">' : (it.icone ? productDefaultSvg(it.icone, 72) : '');
+    return '<div class="card">' +
+      visuel +
+      '<div class="line" style="margin-top:' + (visuel ? '10px' : '0') + ';"><span><b>' + it.nom + '</b></span><span>' + fcfa(it.prix + it.frais) + '</span></div>' +
+      '<div class="line"><span class="muted-small">Produit ' + fcfa(it.prix) + ' + frais ' + fcfa(it.frais) + '</span></div>' +
+      '<button class="primary" style="margin-top:8px;" data-buy="' + it.id + '">Acheter en sécurité</button>' +
+    '</div>';
+  }).join('') : '<div class="empty">Ce catalogue est vide pour le moment.</div>';
+
+  screen(
+    illustration(SVG_BOX, true) +
+    '<h2>' + cat.boutique + '</h2>' +
+    trustBadgeHtml(cat.ventesReussies || 0, cat.avgNote || 0, cat.nbAvis || 0) +
+    '<p class="lead">' + (cat.typeTransaction === 'meme_ville' ? 'Vente et livraison à ' + cat.depart : 'Expédié depuis ' + cat.depart) + '. Paiement sécurisé, argent bloqué jusqu\'à ta confirmation de réception.</p>' +
+    itemsHtml
+  );
+  document.querySelectorAll('#screen [data-buy]').forEach(function(btn){
+    btn.onclick = function(){ buyFromCatalog(btn.getAttribute('data-buy')); };
+  });
+}
+
+function renderClient(){
+  var o = state.order;
+  if(o && o.statut === 'annule'){ renderAnnule(o, 'client'); return; }
+
+  if(!o && state.catalogBrowse){
+    renderCatalogBrowse();
+    return;
+  }
+
+  if(!o){
+    var saved = getSavedOrders();
+    if(saved.length){
+      var cards = saved.map(function(s){
+        return '<div class="card" style="cursor:pointer;" data-id="' + s.id + '">' +
+          '<div class="line"><span>' + s.produit + '</span><span class="code">' + s.id + '</span></div>' +
+          '<div class="line"><span>' + statutLabel(s.statut) + '</span><span>' + fcfa(s.total) + '</span></div>' +
+        '</div>';
+      }).join('');
+      screen(
+        illustration(SVG_BOX, true) +
+        '<h2>Tes commandes</h2>' +
+        '<p class="lead">Tu as perdu le lien WhatsApp ? Pas de souci, tes commandes sur ce téléphone restent accessibles ici.</p>' +
+        cards
+      );
+      var cardEls = document.querySelectorAll('#screen .card[data-id]');
+      cardEls.forEach(function(el){
+        el.onclick = function(){ resumeOrder(el.getAttribute('data-id')); };
+      });
+      return;
+    }
+    screen(
+      illustration(SVG_BOX, true) +
+      '<div class="empty">Aucune commande active pour le moment.<br>Demande à la vendeuse de créer une commande depuis l\'onglet « Vendeuse ».</div>'
+    );
+    return;
+  }
+
+  if(o.statut === 'attente_paiement'){
+    screen(
+      '<span class="badge wait">Paiement demandé</span>' +
+      '<h2>Payer cette commande</h2>' +
+      '<p class="lead">Ton argent ne sera pas versé directement à la vendeuse : il reste gelé chez ColisSûr jusqu\'à ce que tu confirmes avoir reçu ton colis en bon état. Le montant inclut le prix du produit, les frais d\'expédition et des frais ColisSûr.</p>' +
+      orderCard(o) +
+      '<label>Opérateur Mobile Money</label>' +
+      '<div class="operator-select">' +
+        '<div class="op-btn orange' + (o.operateur === 'orange' ? ' selected' : '') + '" id="op-orange"><div class="op-dot">OM</div><span class="op-label">Orange Money</span></div>' +
+        '<div class="op-btn mtn' + (o.operateur === 'mtn' ? ' selected' : '') + '" id="op-mtn"><div class="op-dot">MoMo</div><span class="op-label">MTN MoMo</span></div>' +
+      '</div>' +
+      '<div class="err" id="f-op-err">Choisis un opérateur pour continuer.</div>' +
+      '<label for="f-tel">Numéro Mobile Money</label>' +
+      '<input id="f-tel" placeholder="6XX XXX XXX" value="' + (o.telDraft || '') + '">' +
+      '<div class="err" id="f-tel-err">Indique un numéro pour payer.</div>' +
+      '<label for="f-client-tel">Ton numéro WhatsApp (pour être prévenue de l\'avancement du colis)</label>' +
+      '<input id="f-client-tel" placeholder="237 6XX XXX XXX" value="' + (o.clientTel || '') + '">' +
+      '<div class="err" id="f-client-tel-err">Indique ton numéro WhatsApp pour continuer.</div>' +
+      '<button class="primary" id="btn-pay">Payer ' + fcfa(o.total) + '</button>'
+    );
+    document.getElementById('op-orange').onclick = function(){ selectOperator('orange'); };
+    document.getElementById('op-mtn').onclick = function(){ selectOperator('mtn'); };
+    document.getElementById('btn-pay').onclick = payOrder;
+    return;
+  }
+
+  if(o.statut === 'confirmation_paiement'){
+    var opLabel = o.operateur === 'orange' ? 'Orange Money' : 'MTN MoMo';
+    var opColor = o.operateur === 'orange' ? '#FF6A00' : '#FFCB05';
+    screen(
+      '<div class="center" style="margin:8px 0 18px;">' +
+        '<div style="width:56px;height:56px;border-radius:50%;background:' + opColor + ';display:flex;align-items:center;justify-content:center;margin:0 auto 10px;color:#fff;font-family:\'Space Grotesk\',sans-serif;font-weight:700;">' + (o.operateur === 'orange' ? 'OM' : 'MoMo') + '</div>' +
+      '</div>' +
+      '<h2 style="text-align:center;">Confirme sur ' + opLabel + '</h2>' +
+      '<p class="lead" style="text-align:center;">Entre ton code secret ' + opLabel + ' pour autoriser le paiement de <b>' + fcfa(o.total) + '</b> vers le compte gelé ColisSûr.</p>' +
+      '<label for="f-pin">Code secret (4 chiffres)</label>' +
+      '<input id="f-pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">' +
+      '<div class="err" id="f-pin-err">Entre un code à 4 chiffres pour continuer.</div>' +
+      '<button class="primary" id="btn-confirm-pin">Confirmer le paiement</button>' +
+      '<p class="muted-small" style="margin-top:8px;text-align:center;">Simulation — n\'importe quel code à 4 chiffres fonctionne dans cette démo.</p>'
+    );
+    document.getElementById('btn-confirm-pin').onclick = confirmPinPayment;
+    return;
+  }
+
+  if(o.statut === 'gele'){
+    screen(
+      illustration(SVG_VAULT, true) +
+      '<span class="badge ok">Argent gelé &#128274;</span>' +
+      '<h2>Paiement en sécurité</h2>' +
+      '<p class="lead">Ton argent est bloqué et protégé. Rien ne peut être versé à la vendeuse tant que tu n\'as pas vérifié le colis. ' + (o.typeTransaction === 'meme_ville' ? 'En attente que la vendeuse te remette le colis en main propre.' : 'En attente que la vendeuse dépose le colis au point relais.') + '</p>' +
+      orderCard(o) +
+      (o.vendeurTel ? '<button class="primary" id="btn-notify-vendeur" style="background:#25D366;margin-top:6px;">&#128241; Prévenir la vendeuse que j\'ai payé</button>' : '')
+    );
+    if(o.vendeurTel){
+      document.getElementById('btn-notify-vendeur').onclick = function(){ notifyVendeurPaiement(o); };
+    }
+    return;
+  }
+
+  if(o.statut === 'remise_directe'){
+    screen(
+      '<span class="badge wait">Vérifie ton colis</span>' +
+      '<h2>La vendeuse t\'a remis le colis</h2>' +
+      '<p class="lead">Vérifie le colis devant elle, puis saisis le code que tu as reçu par SMS pour confirmer si le produit est conforme.</p>' +
+      orderCard(o) +
+      '<label for="f-code-client">Code client</label>' +
+      '<input id="f-code-client" inputmode="numeric" maxlength="4" placeholder="4 chiffres" value="' + o.clientCode + '">' +
+      '<div class="err" id="f-code-client-err">Code incorrect. Vérifie le code reçu par SMS.</div>' +
+      '<p class="lead" style="margin-top:10px;">Colis identifié : <b>' + o.produit + '</b>. Est-il conforme à la description ?</p>' +
+      '<button class="primary" id="btn-conforme" style="background:var(--success);">&#10003; Conforme — libérer le paiement</button>' +
+      '<button class="primary" id="btn-refuse" style="background:var(--danger);">&#10005; Non conforme — rembourser</button>' +
+      '<p class="muted-small" style="margin-top:10px;">Ton code de confirmation est déjà rempli ci-dessus (reçu automatiquement avec ce lien).</p>'
+    );
+    document.getElementById('btn-conforme').onclick = markConform;
+    document.getElementById('btn-refuse').onclick = markRefused;
+    return;
+  }
+
+  if(o.statut === 'en_route'){
+    screen(
+      illustration(SVG_BOX, true) +
+      '<span class="badge wait">Colis en route</span>' +
+      '<h2>Le colis arrive...</h2>' +
+      '<p class="lead">La vendeuse a envoyé le colis depuis ' + o.pointRelais + '. Il est en transit vers ' + o.arrivee + ' — pas encore disponible pour retrait.</p>' +
+      orderCard(o) +
+      '<button class="primary" id="btn-arrived">Agent : signaler l\'arrivée du colis</button>' +
+      '<p class="muted-small" style="margin-top:8px;">Cette étape simule le moment où l\'agent du point relais de destination reçoit le colis et l\'enregistre dans l\'appli.</p>'
+    );
+    document.getElementById('btn-arrived').onclick = markArrived;
+    return;
+  }
+
+  if(o.statut === 'arrive' && !o.agentConfirmed){
+    screen(
+      '<span class="badge ok">Colis arrivé &#9989;</span>' +
+      '<h2>Étape 1/2 — Confirmation agent</h2>' +
+      '<p class="lead">Le colis est arrivé chez ' + o.pointRelais + '. La cliente et l\'agent ont chacun reçu un code par SMS pour confirmer. L\'agent doit saisir le sien d\'abord.</p>' +
+      orderCard(o) +
+      (o.clientTel ? '<p class="muted-small" style="margin-bottom:8px;">&#9989; Message WhatsApp envoyé automatiquement à la cliente.</p><button class="primary" id="btn-notify-client-arrive" style="background:#25D366;margin-bottom:10px;">&#128241; Renvoyer le message à la cliente</button>' : '') +
+      '<label for="f-code-agent">Code agent (reçu par l\'agent)</label>' +
+      '<input id="f-code-agent" inputmode="numeric" maxlength="4" placeholder="4 chiffres">' +
+      '<div class="err" id="f-code-agent-err">Code incorrect. Vérifie le code reçu par SMS.</div>' +
+      '<button class="primary" id="btn-confirm-agent">Confirmer la remise (agent)</button>' +
+      '<p class="muted-small" style="margin-top:10px;">Pour la démo, le code agent est : <b>' + o.agentCode + '</b></p>'
+    );
+    if(o.clientTel){
+      document.getElementById('btn-notify-client-arrive').onclick = function(){ notifyClientArrive(o); };
+    }
+    document.getElementById('btn-confirm-agent').onclick = confirmAgentCode;
+    return;
+  }
+
+  if(o.statut === 'arrive' && o.agentConfirmed){
+    screen(
+      '<span class="badge wait">Étape 2/2 — Confirmation client</span>' +
+      '<h2>Vérifie ton colis</h2>' +
+      '<p class="lead">L\'agent a confirmé la remise. Ouvre le colis devant lui, puis saisis le code que tu as reçu par SMS pour confirmer si le produit est conforme.</p>' +
+      orderCard(o) +
+      '<div class="center"><div class="qr"></div></div>' +
+      '<label for="f-photo">Photo de l\'ouverture du colis (recommandé)</label>' +
+      '<input id="f-photo" type="file" accept="image/*" capture="environment">' +
+      '<div id="photo-preview"></div>' +
+      '<label for="f-code-client">Code client</label>' +
+      '<input id="f-code-client" inputmode="numeric" maxlength="4" placeholder="4 chiffres" value="' + o.clientCode + '">' +
+      '<div class="err" id="f-code-client-err">Code incorrect. Vérifie le code reçu par SMS.</div>' +
+      '<p class="lead" style="margin-top:10px;">Colis identifié : <b>' + o.produit + '</b>. Est-il conforme à la description ?</p>' +
+      '<button class="primary" id="btn-conforme" style="background:var(--success);">&#10003; Conforme — libérer le paiement</button>' +
+      '<button class="primary" id="btn-refuse" style="background:var(--danger);">&#10005; Non conforme — rembourser</button>' +
+      '<p class="muted-small" style="margin-top:10px;">Ton code de confirmation est déjà rempli ci-dessus (reçu automatiquement avec ce lien).</p>'
+    );
+    document.getElementById('f-photo').onchange = handlePhotoCapture;
+    document.getElementById('btn-conforme').onclick = markConform;
+    document.getElementById('btn-refuse').onclick = markRefused;
+    return;
+  }
+
+  if(o.statut === 'libere'){
+    screen(
+      illustration(SVG_HANDOFF) +
+      '<span class="badge ok">Colis reçu et confirmé</span>' +
+      '<h2>Transaction terminée</h2>' +
+      '<p class="lead">Tu as confirmé la conformité du colis. Le paiement a été envoyé à la vendeuse par Mobile Money' + (o.operateur === 'orange' ? ' (Orange Money)' : o.operateur === 'mtn' ? ' (MTN MoMo)' : '') + '.</p>' +
+      (o.vendeurTel ? '<button class="primary" id="btn-notify-vendeur-recu" style="background:#25D366;margin-top:10px;">&#128241; Prévenir la vendeuse que tout est confirmé</button>' : '') +
+      avisBlock(o)
+    );
+    if(o.vendeurTel){
+      document.getElementById('btn-notify-vendeur-recu').onclick = function(){ notifyVendeurConfirmation(o, true); };
+    }
+    bindAvisBlock(o);
+    return;
+  }
+
+  if(o.statut === 'rembourse'){
+    var remboursementClient = Math.max(0, o.total - o.frais);
+    screen(
+      '<span class="badge bad">Colis refusé</span>' +
+      '<h2>Tu as été remboursée</h2>' +
+      '<p class="lead">Le colis repart chez la vendeuse ; les frais d\'expédition couvrent l\'aller-retour et ne sont pas remboursés. Voici le détail :</p>' +
+      '<div class="card">' +
+        '<div class="line"><span>Prix du produit</span><span>' + fcfa(o.prix) + '</span></div>' +
+        '<div class="line"><span>Frais d\'expédition (aller-retour, non remboursés)</span><span>-' + fcfa(o.frais) + '</span></div>' +
+        '<div class="line"><span><b>Total remboursé</b></span><span><b>' + fcfa(remboursementClient) + '</b></span></div>' +
+      '</div>' +
+      (o.vendeurTel ? '<button class="primary" id="btn-notify-vendeur-refus" style="background:#25D366;margin-top:10px;">&#128241; Prévenir la vendeuse du refus</button>' : '')
+    );
+    if(o.vendeurTel){
+      document.getElementById('btn-notify-vendeur-refus').onclick = function(){ notifyVendeurConfirmation(o, false); };
+    }
+    return;
+  }
+
+  if(o.statut === 'expire_vendeur'){
+    screen(
+      '<span class="badge bad">&#9203; Délai de retrait dépassé</span>' +
+      '<h2>Tu n\'as pas récupéré ton colis à temps</h2>' +
+      '<p class="lead">Plus de 3 jours se sont écoulés depuis l\'arrivée du colis à ' + o.pointRelais + '. Les fonds ont été automatiquement reversés à la vendeuse. Contacte-la directement pour organiser une récupération tardive de ton colis.</p>'
+    );
+    return;
+  }
+
+  if(o.statut === 'expire_client'){
+    screen(
+      '<span class="badge ok">&#9203; Colis jamais envoyé</span>' +
+      '<h2>Tu as été remboursée</h2>' +
+      '<p class="lead">La vendeuse n\'a pas déposé le colis dans les 24h suivant ton paiement. Les ' + fcfa(o.total) + ' t\'ont été automatiquement rendus.</p>'
+    );
+    return;
+  }
+}
+
+function selectOperator(op){
+  var telInput = document.getElementById('f-tel');
+  if(telInput) state.order.telDraft = telInput.value;
+  state.order.operateur = op;
+  render();
+}
+
+function payOrder(){
+  var tel = document.getElementById('f-tel').value.trim();
+  var clientTel = document.getElementById('f-client-tel').value.trim();
+  var telErr = document.getElementById('f-tel-err');
+  var opErr = document.getElementById('f-op-err');
+  var clientTelErr = document.getElementById('f-client-tel-err');
+  var ok = true;
+  if(!state.order.operateur){
+    opErr.style.display = 'block';
+    ok = false;
+  } else {
+    opErr.style.display = 'none';
+  }
+  if(!tel){
+    telErr.style.display = 'block';
+    ok = false;
+  } else {
+    telErr.style.display = 'none';
+  }
+  if(!clientTel){
+    clientTelErr.style.display = 'block';
+    ok = false;
+  } else {
+    clientTelErr.style.display = 'none';
+  }
+  if(!ok) return;
+  state.order.telDraft = tel;
+  state.order.clientTel = clientTel.replace(/[^0-9]/g, '');
+  state.order.statut = 'confirmation_paiement';
+  render();
+}
+
+function confirmPinPayment(){
+  var pin = document.getElementById('f-pin').value.trim();
+  var err = document.getElementById('f-pin-err');
+  if(pin.length < 4){
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+  if(isServerOrder(state.order)){
+    var btnP = document.getElementById('btn-confirm-pin');
+    if(btnP){ btnP.disabled = true; btnP.textContent = 'Paiement en cours…'; }
+    apiFetch('POST', '/api/orders/' + state.order.id + '/pay', { phone: state.order.telDraft || state.order.clientTel }, 'client', state.order, 60000).then(function(d){
+      applyServerOrder(d.order);
+      render();
+    }).catch(function(e){
+      window.alert(e.message);
+      if(btnP){ btnP.disabled = false; btnP.textContent = 'Confirmer le paiement'; }
+    });
+    return;
+  }
+  state.order.statut = 'gele';
+  state.order.deadlineDepot = Date.now() + (1 * 24 * 60 * 60 * 1000);
+  notifyEscrowCollecte(state.order);
+  render();
+}
+
+function confirmAgentCode(){
+  var input = document.getElementById('f-code-agent').value.trim();
+  var err = document.getElementById('f-code-agent-err');
+  if(input !== state.order.agentCode){
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+  state.order.agentConfirmed = true;
+  render();
+}
+
+function handlePhotoCapture(e){
+  var file = e.target.files[0];
+  if(!file) return;
+  compressImageFile(file, function(dataUrl){
+    state.photoDraft = dataUrl;
+    var preview = document.getElementById('photo-preview');
+    if(preview){
+      preview.innerHTML = '<img src="' + dataUrl + '" style="width:100%;border-radius:12px;margin:8px 0;" alt="Photo du colis">';
+    }
+  });
+}
+
+// Réduit une photo avant de la garder en mémoire (les photos brutes d'un
+// téléphone récent font 2 à 5 Mo — bien trop pour tenir dans le stockage
+// local une fois qu'on en accumule plusieurs commandes).
+function compressImageFile(file, callback){
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    var img = new Image();
+    img.onload = function(){
+      var maxDim = 900;
+      var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      var canvas = document.createElement('canvas');
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      callback(canvas.toDataURL('image/jpeg', 0.7));
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// Compression beaucoup plus agressive, réservée aux photos de produits
+// de catalogue : elles doivent voyager DANS le lien partagé (pas de
+// serveur d'images), donc chaque photo doit rester minuscule en octets,
+// même si elle paraît un peu floue à l'agrandissement.
+function compressForCatalogLink(file, callback){
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    var img = new Image();
+    img.onload = function(){
+      var maxDim = apiOn() ? 640 : 160;
+      var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      var canvas = document.createElement('canvas');
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      callback(canvas.toDataURL('image/jpeg', apiOn() ? 0.72 : 0.45));
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleProductPhotoCapture(e){
+  var file = e.target.files[0];
+  if(!file) return;
+  compressImageFile(file, function(dataUrl){
+    state.draft.photoProduit = dataUrl;
+    var preview = document.getElementById('product-photo-preview');
+    if(preview){
+      preview.innerHTML = '<img src="' + dataUrl + '" style="width:100%;border-radius:12px;margin:8px 0;" alt="Photo du produit">' +
+        '<button type="button" class="secondary" id="btn-remove-photo" style="margin-bottom:10px;">Retirer la photo</button>';
+      document.getElementById('btn-remove-photo').onclick = function(){
+        state.draft.photoProduit = null;
+        preview.innerHTML = '';
+      };
+    }
+  });
+}
+
+function checkClientCode(){
+  var input = document.getElementById('f-code-client').value.trim();
+  var err = document.getElementById('f-code-client-err');
+  if(input !== state.order.clientCode){
+    err.style.display = 'block';
+    return false;
+  }
+  err.style.display = 'none';
+  return true;
+}
+
+function finishAsClient(statut){
+  var oc = state.order;
+  function go(){
+    state.order.statut = statut;
+    render();
+  }
+  if(state.photoDraft){
+    apiFetch('POST', '/api/orders/' + oc.id + '/photo', { dataUrl: state.photoDraft }, 'client', oc, 60000).then(function(d){
+      state.photoDraft = null;
+      applyServerOrder(d.order);
+      go();
+    }).catch(function(){ go(); });
+  } else { go(); }
+}
+
+function markConform(){
+  if(!checkClientCode()) return;
+  if(isServerOrder(state.order)){ finishAsClient('libere'); return; }
+  state.order.clientConfirmed = true;
+  if(state.photoDraft) state.order.photoColis = state.photoDraft;
+  state.order.statut = 'libere';
+  notifyEscrowLibere(state.order);
+  render();
+}
+
+function markRefused(){
+  if(!checkClientCode()) return;
+  if(isServerOrder(state.order)){ finishAsClient('rembourse'); return; }
+  state.order.clientConfirmed = true;
+  if(state.photoDraft) state.order.photoColis = state.photoDraft;
+  state.order.statut = 'rembourse';
+  render();
+}
+
+function lockClientRole(){
+  state.roleLocked = true;
+  var btnV = document.getElementById('btn-role-vendeur');
+  if(btnV) btnV.style.display = 'none';
+  var btnC = document.getElementById('btn-role-client');
+  if(btnC) btnC.classList.add('active');
+}
+
+function lockVendorRole(){
+  var btnC = document.getElementById('btn-role-client');
+  if(btnC) btnC.style.display = 'none';
+}
+
+// ---- Menu "⋯" ----
+function toggleMenu(open){
+  document.getElementById('menu-overlay').classList.toggle('open', open);
+  document.getElementById('menu-sheet').classList.toggle('open', open);
+}
+
+// ---- Panneau modal générique (Profil / Paramètres / Aide) ----
+function openModal(title, bodyHtml){
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = bodyHtml;
+  document.getElementById('modal-overlay').classList.add('open');
+  document.getElementById('modal-sheet').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.getElementById('modal-sheet').classList.remove('open');
+}
+
+function openProfilModal(){
+  toggleMenu(false);
+  var p = getVendorProfile() || {};
+  var historyCount = getVendorHistory().length;
+  var s = getVendorStats();
+  var badgeProgress = s.verifiee
+    ? '<p style="color:var(--success);margin-top:10px;">&#10003; Félicitations, tu as le badge "Vendeuse vérifiée" !</p>'
+    : '<p class="muted-small" style="margin-top:10px;">Encore ' + (BADGE_VERIFIE_SEUIL - s.ventesReussies) + ' vente(s) réussie(s) avant d\'obtenir le badge "Vendeuse vérifiée", visible par tes clientes sur ton catalogue.</p>';
+  openModal('Profil / mon compte',
+    '<p><b>Boutique :</b> ' + (p.boutique || '<span style="color:var(--muted);">Pas encore renseignée</span>') + '</p>' +
+    '<p><b>Numéro WhatsApp :</b> ' + (p.tel || '<span style="color:var(--muted);">Pas encore renseigné</span>') + '</p>' +
+    '<p><b>Commandes créées :</b> ' + historyCount + '</p>' +
+    '<p><b>Ventes réussies :</b> ' + s.ventesReussies + '</p>' +
+    (s.nbAvis ? '<p><b>Note moyenne :</b> ' + s.avgNote.toFixed(1) + ' &#9733; (' + s.nbAvis + ' avis)</p>' : '') +
+    badgeProgress +
+    '<p style="color:var(--muted);margin-top:14px;">Ces informations sont gardées sur ton téléphone et se remplissent automatiquement dès ta première commande ou ton premier catalogue.</p>'
+  );
+}
+
+function openParametresModal(){
+  toggleMenu(false);
+  openModal('Paramètres',
+    '<p><b>Serveur :</b> ' + (apiOn() ? '<span style="color:var(--success);">Connecté</span> <span id="api-mode" class="muted-small"></span>' : '<span style="color:var(--muted);">Non relié — mode local sur ce téléphone</span>') + '</p>' +
+    '<label for="f-api-url">Adresse du serveur (avancé)</label>' +
+    '<input id="f-api-url" placeholder="https://colissur-api.onrender.com" value="' + cleanText(apiOn() ? apiBase() : '') + '">' +
+    '<button class="secondary" id="btn-save-api">Enregistrer l\'adresse</button>' +
+    '<p><b>Version de l\'appli :</b> ColisSûr pilote</p>' +
+    '<p style="color:var(--muted);margin-top:14px;">Pour effacer toutes les données gardées sur ce téléphone (commandes, catalogue, profil) :</p>' +
+    '<button class="secondary" id="btn-reset-data" style="margin-top:4px;color:var(--danger);border-color:var(--danger);">Effacer les données de cet appareil</button>'
+  );
+  var saveApi = document.getElementById('btn-save-api');
+  if(saveApi) saveApi.onclick = function(){
+    var v = document.getElementById('f-api-url').value.trim();
+    try{ if(v) localStorage.setItem('cs_api_url', v); else localStorage.removeItem('cs_api_url'); } catch(e){}
+    window.location.reload();
+  };
+  if(apiOn()) apiFetch('GET', '/api/health', null, 'none', null, 30000).then(function(h){
+    var m = document.getElementById('api-mode');
+    if(m) m.textContent = '(paiement : ' + (h.paymentMode === 'live' ? 'réel' : 'simulation') + ')';
+  }).catch(function(){});
+  var btn = document.getElementById('btn-reset-data');
+  if(btn){
+    btn.onclick = function(){
+      if(window.confirm('Ça efface toutes les commandes, le catalogue et le profil gardés sur ce téléphone, sans possibilité de revenir en arrière. Continuer ?')){
+        localStorage.clear();
+        window.location.reload();
+      }
+    };
+  }
+}
+
+// ---- Avis avec étoiles (cliente vers vendeuse) ----
+// Comme la photo : reste sur le téléphone de la cliente tant qu'elle ne
+// l'envoie pas elle-même — donc on prépare directement le message WhatsApp.
+state.avisDraft = state.avisDraft || 0;
+function avisBlock(o){
+  if(o.avisNote){
+    return '<div class="card" style="margin-top:14px;">' +
+      '<div class="line"><span>Ton avis</span><span>' + '&#9733;'.repeat(o.avisNote) + '&#9734;'.repeat(5 - o.avisNote) + '</span></div>' +
+      (o.avisCommentaire ? '<p class="muted-small" style="margin-top:4px;">"' + o.avisCommentaire + '"</p>' : '') +
+    '</div>';
+  }
+  var stars = [1,2,3,4,5].map(function(n){
+    return '<button type="button" data-star="' + n + '" style="background:none;border:none;padding:2px;">' +
+      '<span class="ico" style="width:28px;height:28px;color:' + (n <= state.avisDraft ? 'var(--accent)' : 'var(--border)') + ';">' +
+      '<svg viewBox="0 0 20 20" fill="' + (n <= state.avisDraft ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">' + ICONS.star + '</svg></span></button>';
+  }).join('');
+  return '<div class="card" style="margin-top:14px;">' +
+    '<div class="line"><span><b>Comment s\'est passée la commande ?</b></span></div>' +
+    '<div style="display:flex;justify-content:center;gap:2px;margin:6px 0 10px;">' + stars + '</div>' +
+    '<textarea id="f-avis-commentaire" placeholder="Un commentaire pour la vendeuse (optionnel)" style="width:100%;min-height:60px;padding:10px;border-radius:10px;border:1px solid var(--border);font-family:\'Inter\',sans-serif;font-size:13px;"></textarea>' +
+    '<button class="primary" id="btn-envoyer-avis" style="margin-top:10px;">Envoyer mon avis</button>' +
+  '</div>';
+}
+function bindAvisBlock(o){
+  if(o.avisNote) return;
+  document.querySelectorAll('#screen [data-star]').forEach(function(btn){
+    btn.onclick = function(){
+      state.avisDraft = parseInt(btn.getAttribute('data-star'), 10);
+      render();
+    };
+  });
+  var btnSend = document.getElementById('btn-envoyer-avis');
+  if(btnSend){
+    btnSend.onclick = function(){
+      if(!state.avisDraft){ window.alert('Choisis au moins une étoile avant d\'envoyer.'); return; }
+      o.avisNote = state.avisDraft;
+      o.avisCommentaire = document.getElementById('f-avis-commentaire').value.trim();
+      state.avisDraft = 0;
+      persistOrder();
+      if(o.vendeurTel) notifyVendeurAvis(o);
+      render();
+    };
+  }
+}
+function notifyVendeurAvis(o){
+  var texte = '&#9733; Avis sur ta commande ' + o.id + ' (' + o.produit + ') : ' +
+    o.avisNote + '/5' + (o.avisCommentaire ? '\n"' + o.avisCommentaire + '"' : '');
+  texte = texte.replace('&#9733;', '⭐');
+  openExternalLink('https://wa.me/' + o.vendeurTel + '?text=' + encodeURIComponent(texte));
+}
+
+// Pas une vraie IA (ça demanderait un serveur + une clé API payante,
+// comme pour CamPay) — un assistant local simple qui cherche dans une
+// liste de questions fréquentes par mots-clés. Honnête, mais utile.
+var FAQ = [
+  { mots: ['marche','fonctionne','fonctionnement','comment'], q: 'Comment ça marche ?', r: 'La cliente paie, l\'argent reste bloqué (gelé), la vendeuse envoie le colis, et l\'argent n\'est reversé à la vendeuse qu\'une fois la cliente satisfaite.' },
+  { mots: ['commission','pourcentage','frais colissur','prix colissur'], q: 'Quelle est la commission de ColisSûr ?', r: '3 % pour une vente même ville, 5 % entre villes, 8 % entre pays — prélevée sur la part de la vendeuse, jamais ajoutée au prix payé par la cliente.' },
+  { mots: ['annuler','rembours','retour'], q: 'Comment annuler ou se faire rembourser ?', r: 'Tant que l\'argent n\'est pas libéré, le bouton d\'annulation est disponible à tout moment. Si le colis n\'est jamais envoyé sous 24h, le remboursement est automatique.' },
+  { mots: ['code','perdu','retrouve','retrouver'], q: 'J\'ai perdu le code d\'une commande ?', r: 'Le code (CS-XXXX) est visible dans l\'historique de tes commandes, accessible depuis l\'onglet Historique en bas.' },
+  { mots: ['photo','image'], q: 'À quoi sert la photo ?', r: 'La photo du produit (à la création) aide la cliente à se décider. La photo du colis ouvert (à la réception) sert de preuve en cas de désaccord.' },
+  { mots: ['catalogue','marketplace','boutique'], q: 'Comment fonctionne le catalogue ?', r: 'Tu crées ta boutique une fois, tu ajoutes tes produits, puis tu partages le lien de ton catalogue. La cliente qui l\'ouvre peut acheter directement.' },
+  { mots: ['point relais','agent','relais'], q: 'Le rôle du point relais ?', r: 'L\'agent du point relais confirme le dépôt du colis par la vendeuse, puis son arrivée — avant que la cliente ne vienne le récupérer et confirme.' },
+  { mots: ['litige','probleme','conforme','pas conforme'], q: 'Et en cas de litige ?', r: 'Si le colis reçu ne correspond pas à la description, la cliente peut refuser au moment de la confirmation — l\'argent est alors remboursé plutôt que libéré.' }
+];
+function renderFaqResults(q){
+  q = (q || '').toLowerCase().trim();
+  var matches = !q ? FAQ : FAQ.filter(function(item){
+    return item.q.toLowerCase().indexOf(q) !== -1 || item.mots.some(function(m){ return m.indexOf(q) !== -1 || q.indexOf(m) !== -1; });
+  });
+  var html = matches.length ? matches.map(function(item){
+    return '<p><b>' + item.q + '</b><br>' + item.r + '</p>';
+  }).join('') : '<p style="color:var(--muted);">Aucune réponse trouvée pour "' + q + '". Essaie un autre mot, ou contacte directement la personne concernée via WhatsApp.</p>';
+  document.getElementById('faq-results').innerHTML = html;
+}
+function openAideModal(){
+  toggleMenu(false);
+  openModal('Aide et contact',
+    '<div class="search-wrap">' + ico('search', 16) + '<input id="f-faq-search" placeholder="Pose ta question (ex. commission, annuler...)"></div>' +
+    '<div id="faq-results"></div>' +
+    '<p style="color:var(--muted);margin-top:14px;">Ceci est un assistant local, pas une vraie IA — il cherche juste dans une liste de réponses toutes faites. ColisSûr est en phase pilote, signale tout problème rencontré.</p>'
+  );
+  renderFaqResults('');
+  document.getElementById('f-faq-search').oninput = function(e){ renderFaqResults(e.target.value); };
+}
+
+// ============================================================
+// COUCHE SERVEUR — active seulement si une adresse de serveur est connue
+// (sinon l'appli fonctionne comme avant, en mode local)
+// ============================================================
+function apiBase(){
+  var b = '';
+  try{ b = localStorage.getItem('cs_api_url') || ''; } catch(e){}
+  if(!b) b = API_URL || '';
+  if(b === 'same-origin') return window.location.origin;
+  return b.replace(/\/+$/, '');
+}
+function apiOn(){ return !!apiBase(); }
+function apiAssetUrl(u){
+  if(!u) return null;
+  return /^(https?:|data:)/.test(u) ? u : apiBase() + u;
+}
+function cleanText(s){
+  return String(s == null ? '' : s).replace(/[<>"]/g, function(c){ return c === '<' ? '‹' : (c === '>' ? '›' : '”'); });
+}
+function isServerOrder(o){ return !!(o && o._v !== undefined); }
+function hasVendorCreds(){ var p = getVendorProfile() || {}; return !!(p.vendorId && p.vendorSecret); }
+
+function apiHeaders(role, o){
+  var h = { 'Content-Type': 'application/json' };
+  if(role === 'client'){
+    if(o && o.clientKey) h['X-Order-Key'] = o.clientKey;
+  } else {
+    var p = getVendorProfile() || {};
+    if(p.vendorId && p.vendorSecret){ h['X-Vendor-Id'] = p.vendorId; h['X-Vendor-Secret'] = p.vendorSecret; }
+  }
+  return h;
+}
+function apiFetch(method, path, body, role, o, timeoutMs){
+  return new Promise(function(resolve, reject){
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function(){ ctl.abort(); }, timeoutMs || 45000) : null;
+    fetch(apiBase() + path, {
+      method: method,
+      headers: apiHeaders(role, o),
+      body: body ? JSON.stringify(body) : undefined,
+      signal: ctl ? ctl.signal : undefined
+    }).then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(data){
+        if(timer) clearTimeout(timer);
+        if(!res.ok){
+          var err = new Error(data.error || ('Erreur ' + res.status));
+          err.status = res.status; err.code = data.code;
+          reject(err);
+        } else { resolve(data); }
+      });
+    }).catch(function(e){
+      if(timer) clearTimeout(timer);
+      if(e && e.status !== undefined) { reject(e); return; }
+      var err = new Error(e && e.name === 'AbortError'
+        ? 'Le serveur met du temps à répondre. Réessaie dans un instant.'
+        : 'Serveur injoignable. Vérifie ta connexion.');
+      err.status = 0;
+      reject(err);
+    });
+  });
+}
+
+// ---- Commandes : serveur <-> appli ----
+var ORDER_FIELDS = ['id','typeTransaction','produit','vendeurTel','clientTel','prix','frais','commission','commissionClient','total','depart','arrivee','statut','pointRelais','qr','agentCode','clientCode','agentConfirmed','clientConfirmed','operateur','deadline','deadlineDepot','avisNote','avisCommentaire','vendorId'];
+var TEXT_FIELDS = ['produit','depart','arrivee','pointRelais','avisCommentaire'];
+function syncPick(o){
+  return {
+    statut: o.statut, clientTel: o.clientTel || '', operateur: o.operateur || null,
+    pointRelais: o.pointRelais || null, agentConfirmed: !!o.agentConfirmed,
+    avisNote: o.avisNote || 0, avisCommentaire: o.avisCommentaire || ''
+  };
+}
+function orderFromServer(v, prev){
+  var o = {};
+  ORDER_FIELDS.forEach(function(k){ o[k] = v[k]; });
+  TEXT_FIELDS.forEach(function(k){ if(o[k]) o[k] = cleanText(o[k]); });
+  o.photoProduit = apiAssetUrl(v.photoProduit);
+  o.photoColis = apiAssetUrl(v.photoColis);
+  o._v = v.version;
+  o.clientKey = v.clientKey || (prev && prev.id === v.id ? prev.clientKey : undefined);
+  if(prev && prev.id === v.id){ o.telDraft = prev.telDraft; }
+  o._snap = syncPick(o);
+  return o;
+}
+function diffOrder(o){
+  var now = syncPick(o), snap = o._snap || {}, patch = null;
+  Object.keys(now).forEach(function(k){
+    if(now[k] !== snap[k]){ patch = patch || {}; patch[k] = now[k]; }
+  });
+  return patch;
+}
+function applyServerOrder(v){
+  var prev = (state.order && state.order.id === v.id) ? state.order : null;
+  state.order = orderFromServer(v, prev);
+  try{ localStorage.setItem('cs_order_' + state.order.id, JSON.stringify(state.order)); } catch(e){}
+}
+
+var apiBusy = false, pollBusy = false, pollTick = 0, lastVendorPoll = 0;
+function syncPush(){
+  var o = state.order;
+  if(!apiOn() || !o || !isServerOrder(o) || apiBusy) return;
+  var patch = diffOrder(o);
+  if(!patch) return;
+  var role = state.role === 'client' ? 'client' : 'vendeur';
+  var before = o._snap;
+  apiBusy = true;
+  o._snap = syncPick(o);
+  apiFetch('PUT', '/api/orders/' + o.id, { patch: patch }, role, o).then(function(d){
+    apiBusy = false;
+    applyServerOrder(d.order);
+    render();
+  }).catch(function(e){
+    apiBusy = false;
+    if(e.status === 409 || e.status === 400 || e.status === 403){
+      window.alert(e.message);
+      refreshServerOrder();
+    } else if(state.order && state.order.id === o.id){
+      state.order._snap = before; // réseau coupé : on réessaiera tout seul
+    }
+  });
+}
+function refreshServerOrder(){
+  var o = state.order;
+  if(!apiOn() || !o || !isServerOrder(o)) return;
+  var role = state.role === 'client' ? 'client' : 'vendeur';
+  apiFetch('GET', '/api/orders/' + o.id, null, role, o, 30000).then(function(d){
+    if(state.order && state.order.id === d.order.id){ applyServerOrder(d.order); render(); }
+  }).catch(function(){});
+}
+
+function toast(msg){
+  var t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText = 'position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:#0E6B4F;color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:600;z-index:10001;box-shadow:0 8px 24px rgba(0,0,0,0.25);';
+  document.body.appendChild(t);
+  setTimeout(function(){ t.style.transition = 'opacity .4s'; t.style.opacity = '0'; }, 3200);
+  setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); }, 3700);
+}
+
+function refreshVendorStats(){
+  var p = getVendorProfile() || {};
+  if(!apiOn() || !p.vendorId) return;
+  apiFetch('GET', '/api/vendors/' + p.vendorId + '/stats', null, 'none').then(function(s){ state.serverStats = s; }).catch(function(){});
+}
+function pollVendorOrders(cb){
+  var p = getVendorProfile() || {};
+  if(!apiOn() || !hasVendorCreds()) return;
+  if(Date.now() - lastVendorPoll < 6000) return;
+  lastVendorPoll = Date.now();
+  apiFetch('GET', '/api/vendors/' + p.vendorId + '/orders', null, 'vendeur', null, 30000).then(function(d){
+    var hidden = [];
+    try{ hidden = JSON.parse(localStorage.getItem('cs_vendor_hidden') || '[]'); } catch(e){}
+    var fresh = 0, changed = false;
+    d.orders.forEach(function(v){
+      if(hidden.indexOf(v.id) !== -1) return;
+      var local = null;
+      try{ var raw = localStorage.getItem('cs_order_' + v.id); if(raw) local = JSON.parse(raw); } catch(e){}
+      if(!local) fresh++;
+      if(local && local._v >= v.version) return;
+      if(state.order && state.order.id === v.id) return;
+      try{ localStorage.setItem('cs_order_' + v.id, JSON.stringify(orderFromServer(v, local))); } catch(e){}
+      addToVendorHistory(v.id);
+      changed = true;
+    });
+    refreshVendorStats();
+    if(fresh && !state.order && state.role === 'vendeur'){ toast('Nouvelle commande reçue'); }
+    if(cb) cb(changed);
+  }).catch(function(){});
+}
+
+function startApiPolling(){
+  setInterval(function(){
+    if(!apiOn() || document.hidden) return;
+    pollTick++;
+    var o = state.order;
+    if(o && isServerOrder(o)){
+      syncPush();
+      if(apiBusy || pollBusy) return;
+      pollBusy = true;
+      var role = state.role === 'client' ? 'client' : 'vendeur';
+      apiFetch('GET', '/api/orders/' + o.id + '?since=' + o._v, null, role, o, 20000).then(function(d){
+        pollBusy = false;
+        if(d.unchanged) return;
+        if(!state.order || state.order.id !== d.order.id || d.order.version === state.order._v) return;
+        applyServerOrder(d.order);
+        render();
+      }).catch(function(){ pollBusy = false; });
+    } else if(!o && state.role === 'vendeur' && hasVendorCreds() && pollTick % 3 === 0){
+      pollVendorOrders(function(changed){
+        if(changed && state.vendorMode === 'history' && !state.order) renderVendorHistory();
+      });
+    }
+  }, 4000);
+}
+
+// ---- Boutique : envoi automatique au serveur ----
+var catalogTimer = null, catalogQueue = Promise.resolve();
+function scheduleCatalogPush(){
+  clearTimeout(catalogTimer);
+  catalogTimer = setTimeout(function(){ pushCatalog().catch(function(){}); }, 700);
+}
+function doPushCatalog(){
+  var p = getVendorProfile() || {};
+  var cat = getCatalog();
+  if(!apiOn() || !p.vendorId || !cat) return Promise.resolve();
+  var items = cat.items.map(function(it){ return it; });
+  var chain = Promise.resolve();
+  items.forEach(function(it){
+    if(it.photo && !it.photoId){
+      chain = chain.then(function(){
+        return apiFetch('POST', '/api/photos', { dataUrl: it.photo }, 'vendeur').then(function(r){ it.photoId = r.photoId; });
+      });
+    }
+  });
+  return chain.then(function(){
+    var latest = getCatalog();
+    if(latest){
+      latest.items.forEach(function(li){
+        items.forEach(function(it){ if(it.id === li.id && it.photoId && !li.photoId) li.photoId = it.photoId; });
+      });
+      try{ localStorage.setItem('cs_catalog', JSON.stringify(latest)); } catch(e){}
+    }
+    return apiFetch('PUT', '/api/catalogs/' + p.vendorId, {
+      boutique: cat.boutique, depart: cat.depart, typeTransaction: cat.typeTransaction,
+      items: items.map(function(it){
+        return { id: it.id, nom: it.nom, prix: Math.round(it.prix), frais: Math.round(it.frais), icone: it.icone || null, photoId: it.photoId || null };
+      })
+    }, 'vendeur');
+  });
+}
+function pushCatalog(){
+  catalogQueue = catalogQueue.then(doPushCatalog, doPushCatalog);
+  return catalogQueue;
+}
+
+function catalogFromServer(c){
+  return {
+    vendorId: c.vendorId, boutique: cleanText(c.boutique), vendeurTel: c.vendeurTel, depart: cleanText(c.depart),
+    typeTransaction: c.typeTransaction, ventesReussies: c.ventesReussies, avgNote: c.avgNote, nbAvis: c.nbAvis,
+    items: c.items.map(function(i){
+      return { id: i.id, nom: cleanText(i.nom), prix: i.prix, frais: i.frais, icone: i.icone, photo: apiAssetUrl(i.photo) };
+    })
+  };
+}
+
+// ---- Liens courts : ?o=CS-XXXXXX.CLE  ?ov=CS-XXXXXX  ?c=IDBOUTIQUE ----
+function detectApiLink(){
+  if(!apiOn()) return null;
+  var p = new URLSearchParams(window.location.search);
+  var o = p.get('o'), ov = p.get('ov'), c = p.get('c'), m;
+  if(o && (m = /^(CS-[A-Z0-9]{6})\.([A-Z0-9]{8,})$/.exec(o))) return { kind: 'o', id: m[1], key: m[2] };
+  if(ov && /^CS-[A-Z0-9]{6}$/.test(ov)) return { kind: 'ov', id: ov };
+  if(c && /^[A-Z0-9]{8}$/.test(c)) return { kind: 'c', id: c };
+  return null;
+}
+function resolvePendingLink(){
+  var pl = state.pendingLink;
+  if(!pl) return;
+  function fail(msg){ state.pendingLink = { kind: pl.kind, id: pl.id, key: pl.key, error: msg }; render(); }
+  if(pl.kind === 'c'){
+    apiFetch('GET', '/api/catalogs/' + pl.id, null, 'client', null, 60000).then(function(c){
+      state.pendingLink = null;
+      state.catalogBrowse = catalogFromServer(c);
+      render();
+    }).catch(function(e){ fail(e.status === 404 ? 'Cette boutique n\'existe pas ou n\'existe plus.' : e.message); });
+    return;
+  }
+  if(pl.kind === 'ov' && !hasVendorCreds()){
+    fail('Ouvre ce lien sur le téléphone où tu as créé ton compte vendeur ColisSûr.');
+    return;
+  }
+  var role = pl.kind === 'o' ? 'client' : 'vendeur';
+  apiFetch('GET', '/api/orders/' + pl.id, null, role, { clientKey: pl.key }, 60000).then(function(d){
+    var local = null;
+    try{ var raw = localStorage.getItem('cs_order_' + d.order.id); if(raw) local = JSON.parse(raw); } catch(e){}
+    var o = orderFromServer(d.order, local);
+    if(role === 'client') o.clientKey = pl.key;
+    state.pendingLink = null;
+    state.order = o;
+    state.role = role;
+    state.fromLink = (role === 'client');
+    if(role === 'vendeur'){
+      addToVendorHistory(o.id);
+      try{ localStorage.setItem('cs_vendor_active_id', o.id); } catch(e){}
+    }
+    persistOrder();
+    render();
+  }).catch(function(e){
+    fail(e.status === 403 || e.status === 404 ? 'Ce lien n\'est pas valide ou la commande n\'existe plus.' : e.message);
+  });
+}
+function renderPendingLink(){
+  var pl = state.pendingLink;
+  if(pl.error){
+    screen(
+      illustration(SVG_BOX, true) +
+      '<h2>Ouverture impossible</h2>' +
+      '<p class="lead">' + cleanText(pl.error) + '</p>' +
+      '<button class="primary" id="btn-retry-link">Réessayer</button>'
+    );
+    document.getElementById('btn-retry-link').onclick = function(){
+      state.pendingLink = { kind: pl.kind, id: pl.id, key: pl.key };
+      render();
+      resolvePendingLink();
+    };
+  } else {
+    screen(
+      illustration(SVG_VAULT, true) +
+      '<h2>Ouverture…</h2>' +
+      '<p class="lead">Chargement depuis le serveur sécurisé. La première ouverture peut prendre quelques secondes.</p>'
+    );
+  }
+}
+
+function renderAnnule(o, role){
+  screen(
+    '<span class="badge bad">Commande annulée</span>' +
+    '<h2>Cette commande a été annulée</h2>' +
+    '<p class="lead">' + (role === 'client'
+      ? 'La vendeuse a annulé cette commande. Si tu avais déjà payé, ton argent te sera rendu.'
+      : 'Tu as annulé cette commande. Si la cliente avait déjà payé, elle est remboursée.') + '</p>' +
+    orderCard(o) +
+    (role === 'vendeur' ? '<button class="primary" id="btn-new">Créer une nouvelle commande</button>' : '')
+  );
+  if(role === 'vendeur') document.getElementById('btn-new').onclick = newOrder;
+}
+
+
+var urlParams = new URLSearchParams(window.location.search);
+var testMode = urlParams.get('test') === '1';
+
+var pendingLink = detectApiLink();
+var arrivedFromLink = !pendingLink && loadOrderFromLink();
+var arrivedAsVendorFromLink = !pendingLink && !arrivedFromLink && loadVendorOrderFromLink();
+var arrivedFromCatalog = !pendingLink && !arrivedFromLink && !arrivedAsVendorFromLink && loadCatalogFromLink();
+if(pendingLink){
+  state.pendingLink = pendingLink;
+  if(pendingLink.kind === 'ov'){ state.role = 'vendeur'; if(!testMode) lockVendorRole(); }
+  else { state.role = 'client'; lockClientRole(); }
+} else if(arrivedFromLink || arrivedFromCatalog){
+  lockClientRole();
+} else if(arrivedAsVendorFromLink){
+  if(!testMode) lockVendorRole();
+} else {
+  loadVendorOrder();
+  if(!testMode) lockVendorRole();
+}
+render();
+if(pendingLink) resolvePendingLink();
+if(apiOn()){
+  apiFetch('GET', '/api/health', null, 'none', null, 60000).catch(function(){});
+  if(!pendingLink && state.role === 'vendeur' && hasVendorCreds()){ pollVendorOrders(); refreshVendorStats(); }
+  startApiPolling();
+}
+
+// La page d'accueil ne s'affiche que pour une arrivée "normale" (pas via
+// un lien WhatsApp de commande ou de catalogue, où on veut aller droit
+// au but sans détour marketing).
+var landingFrame = document.getElementById('landing-frame');
+if(pendingLink || arrivedFromLink || arrivedFromCatalog || arrivedAsVendorFromLink){
+  landingFrame.style.display = 'none';
+} else {
+  landingFrame.srcdoc = LANDING_HTML;
+  window.addEventListener('message', function(e){
+    if(e.data === 'enter-app'){
+      landingFrame.style.display = 'none';
+    }
+  });
+}
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.getRegistrations().then(function(regs){ regs.forEach(function(r){ r.unregister(); }); }).catch(function(){});
+  if(window.caches) caches.keys().then(function(keys){ keys.forEach(function(k){ caches.delete(k); }); }).catch(function(){});
+}
+
+setTimeout(function(){
+  var splash = document.getElementById('splash');
+  splash.classList.add('hide');
+  setTimeout(function(){ splash.style.display = 'none'; }, 500);
+}, 1200);
+</script>
+</body>
+</html>
